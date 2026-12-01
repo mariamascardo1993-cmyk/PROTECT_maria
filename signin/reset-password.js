@@ -4,6 +4,10 @@ const auth = window.ProtectAuth;
 const status = document.getElementById('reset-status');
 const submit = document.getElementById('reset-submit');
 const form = document.getElementById('reset-form');
+const mobileApp = new URLSearchParams(location.search).get('app') === 'mobile';
+if (mobileApp) {
+    document.getElementById('reset-back').href = '../../Protect_mobile/mobileapp/login.html';
+}
 let recoveryReady = false;
 
 if (auth.error) {

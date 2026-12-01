@@ -1,17 +1,17 @@
 (function () {
     'use strict';
     const scriptUrl = document.currentScript.src;
+    const mobileUrl = new URL('../../Protect_mobile/mobileapp/mobile.html', scriptUrl);
+    const startupUrl = new URL('../../Protect_mobile/mobileapp/startup.html', scriptUrl);
     const signInUrl = new URL('../signin/sign-in.html', scriptUrl).href;
     const profileUrl = new URL('../profile/profile.html', scriptUrl).href;
-    const mobileUrl = new URL('../mobileapp/mobile.html', scriptUrl);
     const inMobileApp = location.pathname.startsWith(new URL('./', mobileUrl).pathname);
     const auth = window.ProtectAuth;
     let accountControlsReady = false;
     let signingOut = false;
 
     function redirect(reason) {
-        const destination = new URL(signInUrl);
-        if (inMobileApp) destination.searchParams.set('app', 'mobile');
+        const destination = new URL(inMobileApp ? startupUrl.href : signInUrl);
         if (reason) destination.searchParams.set('auth_error', reason);
         location.replace(destination.href);
     }
@@ -39,6 +39,44 @@
                 button.textContent = label;
             }
         });
+    }
+
+    function profileImageUrl(user) {
+        const metadata = user.user_metadata || {};
+        const candidate = metadata.avatar_url || metadata.picture || metadata.photo_url;
+        if (typeof candidate !== 'string' || !candidate.trim()) return null;
+        try {
+            const url = new URL(candidate, location.origin);
+            return url.protocol === 'https:' || url.origin === location.origin ? url.href : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function profileInitials(user, email) {
+        const name = user.user_metadata?.full_name || user.user_metadata?.name;
+        if (typeof name !== 'string' || !name.trim()) return email.slice(0, 2).toUpperCase();
+        const words = name.trim().split(/\s+/);
+        const initials = words.length > 1
+            ? words[0][0] + words[words.length - 1][0]
+            : words[0].slice(0, 2);
+        return initials.toUpperCase();
+    }
+
+    function updateProfileAvatar(user, email) {
+        const avatar = document.querySelector('.avatar, .sidebar-avatar');
+        if (!avatar) return;
+        avatar.textContent = profileInitials(user, email);
+        const src = profileImageUrl(user);
+        if (!src) return;
+
+        const image = document.createElement('img');
+        image.src = src;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('load', () => image.classList.add('is-loaded'), { once: true });
+        image.addEventListener('error', () => image.remove(), { once: true });
+        avatar.append(image);
     }
 
     function setupAccountControls() {
@@ -103,8 +141,7 @@
             document.querySelectorAll('.officer-name, [data-account-email]').forEach(name => {
                 name.textContent = email;
             });
-            const avatar = document.querySelector('.avatar');
-            if (avatar) avatar.textContent = email.slice(0, 2).toUpperCase();
+            if (!inMobileApp) updateProfileAvatar(data.user, email);
             setupAccountControls();
             window.dispatchEvent(new Event('protect-auth-ready'));
             document.documentElement.classList.remove('auth-pending');
