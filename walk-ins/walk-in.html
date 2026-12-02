@@ -7,7 +7,8 @@
             Walk-ins | P.R.O.T.E.C.T
         </title>
         <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-1">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <script src="../system-header.js?v=1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
     </head>
@@ -24,7 +25,7 @@
                 <p>
                     Probation Records Organization,
                     <br>
-                    Tracking, Evidence, and
+                    Tracking, Establishment, and
                     <br>
                     Compliance Tool
                 </p>
@@ -47,9 +48,6 @@
                 </a>
                 <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
-                </a>
-                <a class="nav-link" href="../access-audit/access-audit.html" title="Access &amp; audit">
-                    Access &amp; audit
                 </a>
             </nav>
 
@@ -81,15 +79,26 @@
                         View recorded walk-in visits.
                     </p>
                 </div>
+                <label class="date-picker">
+                    <span class="sr-only">
+                        Walk-in date
+                    </span>
+                    <input type="date" id="walk-in-date" required>
+                </label>
             </header>
 
-            <section class="log-card" aria-labelledby="log-title">
+            <section class="log-card" id="walk-in-log" aria-labelledby="log-title">
                 <header class="log-header">
                     <h2 id="log-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
                         Walk-in log
                     </h2>
                     <p id="walk-in-count" aria-live="polite"></p>
-                    <a href="../../Protect_mobile/mobileapp/mobile.html">Mobile view</a>
+                    <a class="mobile-view-link" href="../../Protect_mobile/mobileapp/mobile.html">Mobile view</a>
                 </header>
 
                 <div id="walk-in-sync" role="status"></div>
@@ -117,6 +126,14 @@
                         <tbody id="walk-in-body">
                         </tbody>
                     </table>
+                    <p class="walk-in-empty" id="walk-in-empty" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <span>No walk-ins recorded.</span>
+                    </p>
                 </div>
             </section>
 
@@ -146,7 +163,7 @@
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js"></script>
+        <script src="../auth/guard.js?v=desktop-sidebar-hover-6"></script>
     </body>
 
 </html>

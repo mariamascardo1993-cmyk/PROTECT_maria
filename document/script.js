@@ -4,9 +4,32 @@ let documents = [];
 
 const byId = id => document.getElementById(id);
 const pageSize = 6;
+const documentListBox = byId('document-list').querySelector('.table-container');
+const documentPagination = byId('document-list').querySelector('.table-footer');
 let view = 'all';
 let page = 1;
 let selectedDocument = null;
+
+function fitDocumentListAboveProfile() {
+    const sidebarFooter = document.querySelector('.sidebar-footer');
+    if (!sidebarFooter || window.matchMedia('(max-width: 650px)').matches) {
+        documentListBox.style.maxHeight = '';
+        documentListBox.style.overflowY = '';
+        return;
+    }
+
+    const availableHeight = sidebarFooter.getBoundingClientRect().top -
+        documentListBox.getBoundingClientRect().top -
+        documentPagination.getBoundingClientRect().height -
+        parseFloat(getComputedStyle(documentPagination).marginTop || '0') - 12;
+    if (availableHeight > 0) {
+        documentListBox.style.maxHeight = `${Math.floor(availableHeight)}px`;
+        documentListBox.style.overflowY = 'auto';
+    } else {
+        documentListBox.style.maxHeight = '';
+        documentListBox.style.overflowY = '';
+    }
+}
 
 function dateLabel(value) {
     return new Date(value).toLocaleDateString('en-GB', {
@@ -106,7 +129,7 @@ function render() {
     byId('all-count').textContent = documents.length;
     byId('archived-count').textContent = documents.filter(file => file.archived).length;
     byId('empty-state').hidden = files.length > 0;
-    byId('empty-state').textContent = view === 'duplicates'
+    byId('empty-state-message').textContent = view === 'duplicates'
         ? 'No duplicate documents found.' : 'No matching documents found.';
     byId('document-count').textContent = files.length
         ? `Recent documents \u00b7 ${start + 1}\u2013${Math.min(start + pageSize, files.length)} of ${files.length}`
@@ -124,6 +147,7 @@ function render() {
         button.addEventListener('click', () => { page = number; render(); });
         byId('page-buttons').append(button);
     }
+    fitDocumentListAboveProfile();
 }
 
 byId('search').addEventListener('input', () => { page = 1; render(); });
@@ -176,6 +200,8 @@ function renderPage() {
 }
 
 renderPage();
+window.addEventListener('resize', fitDocumentListAboveProfile);
+window.addEventListener('load', fitDocumentListAboveProfile);
 window.addEventListener('pageshow', event => {
     if (event.persisted) renderPage();
 });

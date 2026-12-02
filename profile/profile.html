@@ -7,8 +7,9 @@
             My profile | P.R.O.T.E.C.T
         </title>
         <link rel="stylesheet" href="../record/style.css">
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-1">
+        <link rel="stylesheet" href="style.css?v=profile-active-avatar-1">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <script src="../system-header.js?v=1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
     </head>
@@ -25,7 +26,7 @@
                 <p>
                     Probation Records Organization,
                     <br>
-                    Tracking, Evidence, and
+                    Tracking, Establishment, and
                     <br>
                     Compliance Tool
                 </p>
@@ -47,9 +48,6 @@
                 <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
-                <a class="nav-link" href="../access-audit/access-audit.html" title="Access &amp; audit">
-                    Access &amp; audit
-                </a>
             </nav>
 
             <footer class="sidebar-footer">
@@ -70,8 +68,10 @@
 
         <main class="records-page profile-page">
             <header class="profile-header">
-                <h1>My profile</h1>
-                <p>Review your account status and access for this workspace.</p>
+                <div class="heading">
+                    <h1>My profile</h1>
+                    <p>Review your account status and access for this workspace.</p>
+                </div>
             </header>
 
             <section class="profile-card account-identity" aria-labelledby="profile-account">
@@ -109,6 +109,6 @@
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js"></script>
+        <script src="../auth/guard.js?v=desktop-sidebar-hover-6"></script>
     </body>
 </html>

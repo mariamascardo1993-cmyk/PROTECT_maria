@@ -79,6 +79,119 @@
         avatar.append(image);
     }
 
+    function setupSidebarHover() {
+        const sidebar = document.querySelector('.sidebar');
+        const usesIconRail = [...document.querySelectorAll('link[rel="stylesheet"]')]
+            .some(link => link.href.includes('system-sidebar.css'));
+        if (inMobileApp || !sidebar || !usesIconRail) return;
+
+        sidebar.querySelectorAll('.nav-link[title]').forEach(link => {
+            link.removeAttribute('title');
+        });
+
+        const desktop = window.matchMedia('(min-width: 651px)');
+        const expandedStateKey = 'protect-desktop-sidebar-expanded';
+        let restoreExpanded = false;
+        try {
+            const storedAt = Number(sessionStorage.getItem(expandedStateKey));
+            restoreExpanded = Number.isFinite(storedAt) && Date.now() - storedAt < 5000;
+            sessionStorage.removeItem(expandedStateKey);
+        } catch (error) {
+            console.warn('Could not restore the sidebar state after navigation.', error);
+        }
+
+        const scrim = document.createElement('div');
+        scrim.className = 'sidebar-scrim';
+        scrim.setAttribute('aria-hidden', 'true');
+        document.body.append(scrim);
+
+        let hoverTimer;
+        let collapseTimer;
+        let restoredFromNavigation = restoreExpanded && desktop.matches;
+        let pointerInside = restoredFromNavigation;
+        const finishCollapse = () => {
+            sidebar.classList.remove('is-expanded', 'is-collapsing');
+        };
+        const collapse = immediate => {
+            window.clearTimeout(hoverTimer);
+            document.body.classList.remove('sidebar-expanded');
+            if (!sidebar.classList.contains('is-expanded')) {
+                window.clearTimeout(collapseTimer);
+                sidebar.classList.remove('is-collapsing');
+                return;
+            }
+            if (immediate || !desktop.matches) {
+                window.clearTimeout(collapseTimer);
+                finishCollapse();
+                return;
+            }
+            if (sidebar.classList.contains('is-collapsing')) return;
+            sidebar.classList.add('is-collapsing');
+            collapseTimer = window.setTimeout(finishCollapse, 300);
+        };
+        const expand = () => {
+            window.clearTimeout(collapseTimer);
+            sidebar.classList.remove('is-collapsing');
+            sidebar.classList.add('is-expanded');
+            document.body.classList.add('sidebar-expanded');
+        };
+
+        if (pointerInside) {
+            expand();
+        }
+
+        sidebar.addEventListener('pointerenter', event => {
+            if (!desktop.matches || event.pointerType === 'touch') return;
+            pointerInside = true;
+            window.clearTimeout(hoverTimer);
+            hoverTimer = window.setTimeout(() => {
+                if (!pointerInside || !desktop.matches) return;
+                expand();
+            }, 1000);
+        });
+
+        sidebar.addEventListener('pointerleave', () => {
+            pointerInside = false;
+            collapse();
+        });
+
+        sidebar.addEventListener('click', event => {
+            const link = event.target.closest('a[href]');
+            if (!link || !sidebar.contains(link) || !sidebar.classList.contains('is-expanded')) return;
+            try {
+                sessionStorage.setItem(expandedStateKey, String(Date.now()));
+            } catch (error) {
+                console.warn('Could not preserve the sidebar state during navigation.', error);
+            }
+        });
+
+        document.addEventListener('pointermove', event => {
+            if (!restoredFromNavigation || !sidebar.classList.contains('is-expanded')) return;
+            if (event.clientX >= 270) {
+                restoredFromNavigation = false;
+                pointerInside = false;
+                collapse();
+            }
+        });
+
+        window.addEventListener('protect-auth-ready', () => {
+            window.requestAnimationFrame(() => {
+                if (!desktop.matches || !sidebar.matches(':hover')) return;
+                pointerInside = true;
+                window.clearTimeout(hoverTimer);
+                expand();
+            });
+        }, { once: true });
+
+        desktop.addEventListener('change', event => {
+            if (!event.matches) {
+                restoredFromNavigation = false;
+                pointerInside = false;
+                collapse(true);
+            }
+        });
+    }
+
     function setupAccountControls() {
         if (accountControlsReady) return;
         accountControlsReady = true;
@@ -122,6 +235,8 @@
             footer.append(button, status);
         }
     }
+
+    setupSidebarHover();
 
     async function check() {
         if (!auth || auth.error || !auth.client) { redirect('configuration'); return; }

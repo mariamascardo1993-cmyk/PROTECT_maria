@@ -8,8 +8,9 @@
         <title>
             Overview | P.R.O.T.E.C.T
         </title>
-        <link rel="stylesheet" href="style.css?v=empty-overview-2">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-1">
+        <link rel="stylesheet" href="style.css?v=overview-officials-1">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <script src="../system-header.js?v=1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
     </head>
@@ -18,28 +19,7 @@
         <aside class="sidebar">
             <header class="brand">
                 <a class="brand-link" href="overview.html" aria-label="P.R.O.T.E.C.T overview">
-                    <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Probation office emblem placeholder">
-                        <defs>
-                            <path id="seal-top" d="M 19,60 A 41,41 0 0,1 101,60"/>
-                            <path id="seal-bottom" d="M 14,62 A 46,46 0 0,0 106,62"/>
-                        </defs>
-                        <path d="M60 2 68 10 79 6 84 17 96 17 98 29 109 34 106 46 117 54 110 64 114 76 103 82 102 94 90 97 84 109 72 106 62 117 53 109 41 113 35 102 23 101 20 89 9 83 13 71 3 61 11 51 7 39 18 33 19 21 31 18 37 7 49 11Z" fill="#fff9ed" stroke="#a72433" stroke-width="1.5"/>
-                        <circle cx="60" cy="60" r="49" fill="#fffdf5" stroke="#64563d"/>
-                        <circle cx="60" cy="60" r="37" fill="#f7d54c" stroke="#8b7b37"/>
-                        <text font-family="Arial" font-size="6.2" font-weight="bold" fill="#333">
-                            <textPath href="#seal-top" startOffset="50%" text-anchor="middle">
-                                PAROLE AND PROBATION ADMINISTRATION
-                            </textPath>
-                        </text>
-                        <text font-family="Arial" font-size="6" font-weight="bold" fill="#333">
-                            <textPath href="#seal-bottom" startOffset="50%" text-anchor="middle">
-                                DEPARTMENT OF JUSTICE • PHILIPPINES
-                            </textPath>
-                        </text>
-                        <path d="M37 32v55m5-57v60m5-62v64m5-65v66" stroke="#fff7c1" stroke-width="2"/>
-                        <path d="M65 39v43m-11 1h24M57 47h23M68 34v8M57 47l-7 16h14zm22 0-7 16h14z" fill="none" stroke="#a48d30" stroke-width="2"/>
-                        <path d="M76 87q16-10 15-30M79 82q-7-8 4-9m1 4q-5-9 5-11m-1 3q-5-9 3-12" fill="none" stroke="#5c973d" stroke-width="3"/>
-                    </svg>
+                    <img class="seal" src="../signin/logo.png" alt="Parole and Probation Administration seal">
                     <span>
                         P.R.O.T.E.C.T.
                     </span>
@@ -47,7 +27,7 @@
                 <p>
                     Probation Records Organization,
                     <br>
-                    Tracking, Evidence, and
+                    Tracking, Establishment, and
                     <br>
                     Compliance Tool
                 </p>
@@ -70,9 +50,6 @@
                 </a>
                 <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
-                </a>
-                <a class="nav-link" href="../access-audit/access-audit.html" title="Access &amp; audit">
-                    Access &amp; audit
                 </a>
             </nav>
 
@@ -101,7 +78,7 @@
                         Overview
                     </h1>
                     <p>
-                        Plan today's appointments, intakes, document submissions, and priority tasks.
+                        Track records added and documents received, and review priority tasks.
                     </p>
                 </div>
                 <label class="date-picker">
@@ -114,126 +91,82 @@
 
             <section class="stats-grid" aria-label="Daily summary">
                 <article class="card stat-card">
-                    <h2>
-                        Appointments today
-                    </h2>
-                    <p class="stat-number blue" id="appointment-count">
+                    <div class="stat-card-heading">
+                        <span class="stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                                <path d="M8 3v4m8-4v4M4 10h16"></path>
+                            </svg>
+                        </span>
+                        <h2>Records added today</h2>
+                    </div>
+                    <p class="stat-number red" id="records-added-count">
                         &mdash;
                     </p>
-                    <p class="stat-description">
-                    </p>
-                    <span class="stat-ring" aria-hidden="true">
-                    </span>
                 </article>
 
                 <article class="card stat-card">
-                    <h2>
-                        New intakes
-                    </h2>
-                    <p class="stat-number purple">
-                        &mdash;
-                    </p>
-                    <p class="stat-description">
-                        Scheduled this week
-                    </p>
-                    <span class="stat-ring" aria-hidden="true">
-                    </span>
-                </article>
-
-                <article class="card stat-card">
-                    <h2>
-                        Documents received
-                    </h2>
+                    <div class="stat-card-heading">
+                        <span class="stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M3 6h7l2 2h9v11H3z"></path>
+                                <path d="M3 9h18"></path>
+                            </svg>
+                        </span>
+                        <h2>Documents received today</h2>
+                    </div>
                     <p class="stat-number orange">
-                        &mdash;
+                        0
                     </p>
-                    <p class="stat-description">
+                    <p class="stat-description sr-only">
                         Filed today
                     </p>
-                    <span class="stat-ring" aria-hidden="true">
-                    </span>
-                </article>
-
-                <article class="card stat-card">
-                    <h2>
-                        Reports due
-                    </h2>
-                    <p class="stat-number red">
-                        &mdash;
-                    </p>
-                    <p class="stat-description">
-                    </p>
-                    <span class="stat-ring" aria-hidden="true">
-                    </span>
                 </article>
 
             </section>
 
             <div class="content-grid">
-                <section class="card appointments" aria-labelledby="appointments-title">
-                    <div class="card-header">
-                        <h2 id="appointments-title">
-                            Today's appointments
-                        </h2>
-                        <span class="completion-badge" id="appointment-completion" role="status">Loading appointments</span>
-                    </div>
-                    <div class="progress-list">
-                        <div class="progress-row completed">
-                            <span>
-                                Completed
-                            </span>
-                            <progress id="completed-progress" value="0" max="1" aria-label="Completed appointments">0</progress>
-                            <strong id="completed-count">&mdash;</strong>
-                        </div>
-                        <div class="progress-row checked-in">
-                            <span>
-                                Checked in
-                            </span>
-                            <progress value="0" max="1" aria-label="No appointments">0</progress>
-                            <strong>&mdash;</strong>
-                        </div>
-                        <div class="progress-row not-arrived">
-                            <span>
-                                Not yet arrived
-                            </span>
-                            <progress value="0" max="1" aria-label="No appointments">0</progress>
-                            <strong>&mdash;</strong>
-                        </div>
-                    </div>
-                </section>
-
                 <section class="card attention" aria-labelledby="attention-title">
                     <h2 id="attention-title">
-                        Needs attention
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m12 3 10 18H2L12 3Z"></path>
+                            <path d="M12 9v5m0 3h.01"></path>
+                        </svg>
+                        Needs Attention
                     </h2>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col">
-                                        Case / Client
-                                    </th>
-                                    <th scope="col">
-                                        Reason
-                                    </th>
-                                    <th scope="col">
-                                        Due
-                                    </th>
-                                    <th scope="col">
-                                        <span class="sr-only">
-                                            Action
-                                        </span>
-                                    </th>
-                                </tr>
-
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="4">No case data loaded.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="empty-state" role="status">
+                        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                            <path d="M4 10h9l3 3h12v14H4z"></path>
+                            <path d="M4 13h24"></path>
+                            <path d="M21 19h4v4h-4z"></path>
+                        </svg>
+                        <p>No case data loaded.</p>
                     </div>
+                </section>
+                <section class="official-metrics-grid" aria-label="Official availability">
+                    <article class="official-metric-card" aria-labelledby="active-officials-title">
+                        <div class="official-metric-heading">
+                            <svg class="official-metric-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <h2 id="active-officials-title">Active officials</h2>
+                        </div>
+                        <p id="active-officials-count">0</p>
+                    </article>
+                    <article class="official-metric-card" aria-labelledby="officials-online-title">
+                        <div class="official-metric-heading">
+                            <svg class="official-metric-icon online-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2 8.8a15 15 0 0 1 20 0"></path>
+                                <path d="M5 12.5a10 10 0 0 1 14 0"></path>
+                                <path d="M8.5 16a5 5 0 0 1 7 0"></path>
+                                <path d="M12 20h.01"></path>
+                            </svg>
+                            <h2 id="officials-online-title">Officials Online</h2>
+                        </div>
+                        <p id="officials-online-count">0</p>
+                    </article>
                 </section>
 
             </div>
@@ -250,13 +183,13 @@
                 </button>
             </form>
         </dialog>
-        <script src="../record/data.js"></script>
-        <script src="script.js?v=appointments-1">
+        <script src="../record/data.js?v=records-added-by-date-1"></script>
+        <script src="script.js?v=records-summary-1">
         </script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js"></script>
+        <script src="../auth/guard.js?v=desktop-sidebar-hover-6"></script>
     </body>
 
 </html>

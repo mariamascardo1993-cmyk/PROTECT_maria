@@ -21,14 +21,25 @@ window.ProtectStore = (() => {
     const manilaDate = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
     });
+    function recordDate(record) {
+        const createdAt = Date.parse(record.createdAt);
+        return Number.isFinite(createdAt) ? manilaDate.format(createdAt) :
+            (typeof record.date === 'string' ? record.date : '');
+    }
     function completedAppointmentsByDate() {
         const counts = new Map();
         for (const record of load()) {
-            const createdAt = Date.parse(record.createdAt);
-            const date = Number.isFinite(createdAt) ? manilaDate.format(createdAt) : record.date;
+            const date = recordDate(record);
             if (date) counts.set(date, (counts.get(date) || 0) + 1);
         }
         return counts;
     }
-    return { load, save, caseStatus, completedAppointmentsByDate };
+    return {
+        load,
+        save,
+        caseStatus,
+        recordDate,
+        completedAppointmentsByDate,
+        recordsAddedByDate: completedAppointmentsByDate
+    };
 })();

@@ -3,24 +3,17 @@ const date = document.getElementById('dashboard-date');
 const manilaDate = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
 });
-const appointmentCount = document.getElementById('appointment-count');
-const completedCount = document.getElementById('completed-count');
-const progress = document.getElementById('completed-progress');
-const completion = document.getElementById('appointment-completion');
+const recordsAddedCount = document.getElementById('records-added-count');
 
 date.value = manilaDate.format(new Date());
 
-function renderAppointments() {
+function renderRecordCount() {
     const selectedDate = date.value || manilaDate.format(new Date());
-    const count = ProtectStore.completedAppointmentsByDate().get(selectedDate) || 0;
+    const count = ProtectStore.recordsAddedByDate().get(selectedDate) || 0;
 
-    appointmentCount.textContent = count;
-    completedCount.textContent = count;
-    progress.max = Math.max(1, count);
-    progress.value = count;
-    completion.textContent = count === 0 ? 'No appointments' : `${count} completed`;
+    recordsAddedCount.textContent = count;
 }
 
-date.addEventListener('change', renderAppointments);
-window.addEventListener('pageshow', renderAppointments);
-renderAppointments();
+date.addEventListener('change', renderRecordCount);
+window.addEventListener('pageshow', renderRecordCount);
+renderRecordCount();

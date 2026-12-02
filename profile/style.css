@@ -48,7 +48,11 @@
 }
 
 .officer[aria-current="page"] {
-    outline: 1px solid var(--orange);
+    outline: none;
+}
+
+.officer[aria-current="page"] .sidebar-avatar {
+    border: 3px solid var(--orange);
 }
 
 .account-identity h2 {

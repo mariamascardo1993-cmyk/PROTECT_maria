@@ -7,7 +7,10 @@
             Documents | P.R.O.T.E.C.T
         </title>
         <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-1">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <script src="../system-header.js?v=1" defer></script>
+        <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
     </head>
@@ -16,28 +19,7 @@
         <aside class="sidebar">
             <header class="brand">
                 <a class="brand-link" href="../overview/overview.html" aria-label="P.R.O.T.E.C.T overview">
-                    <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Probation office emblem placeholder">
-                        <defs>
-                            <path id="seal-top" d="M 19,60 A 41,41 0 0,1 101,60"/>
-                            <path id="seal-bottom" d="M 14,62 A 46,46 0 0,0 106,62"/>
-                        </defs>
-                        <path d="M60 2 68 10 79 6 84 17 96 17 98 29 109 34 106 46 117 54 110 64 114 76 103 82 102 94 90 97 84 109 72 106 62 117 53 109 41 113 35 102 23 101 20 89 9 83 13 71 3 61 11 51 7 39 18 33 19 21 31 18 37 7 49 11Z" fill="#fff9ed" stroke="#a72433" stroke-width="1.5"/>
-                        <circle cx="60" cy="60" r="49" fill="#fffdf5" stroke="#64563d"/>
-                        <circle cx="60" cy="60" r="37" fill="#f7d54c" stroke="#8b7b37"/>
-                        <text font-family="Arial" font-size="6.2" font-weight="bold" fill="#333">
-                            <textPath href="#seal-top" startOffset="50%" text-anchor="middle">
-                                PAROLE AND PROBATION ADMINISTRATION
-                            </textPath>
-                        </text>
-                        <text font-family="Arial" font-size="6" font-weight="bold" fill="#333">
-                            <textPath href="#seal-bottom" startOffset="50%" text-anchor="middle">
-                                DEPARTMENT OF JUSTICE • PHILIPPINES
-                            </textPath>
-                        </text>
-                        <path d="M37 32v55m5-57v60m5-62v64m5-65v66" stroke="#fff7c1" stroke-width="2"/>
-                        <path d="M65 39v43m-11 1h24M57 47h23M68 34v8M57 47l-7 16h14zm22 0-7 16h14z" fill="none" stroke="#a48d30" stroke-width="2"/>
-                        <path d="M76 87q16-10 15-30M79 82q-7-8 4-9m1 4q-5-9 5-11m-1 3q-5-9 3-12" fill="none" stroke="#5c973d" stroke-width="3"/>
-                    </svg>
+                    <img class="seal" src="../signin/logo.png" alt="Parole and Probation Administration seal">
                     <span>
                         P.R.O.T.E.C.T.
                     </span>
@@ -45,7 +27,7 @@
                 <p>
                     Probation Records Organization,
                     <br>
-                    Tracking, Evidence, and
+                    Tracking, Establishment, and
                     <br>
                     Compliance Tool
                 </p>
@@ -68,9 +50,6 @@
                 </a>
                 <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
-                </a>
-                <a class="nav-link" href="../access-audit/access-audit.html" title="Access &amp; audit">
-                    Access &amp; audit
                 </a>
             </nav>
 
@@ -104,25 +83,15 @@
                 </div>
             </header>
 
-            <nav class="tabs" aria-label="Document views">
-                <button class="tab active" type="button" data-view="all" aria-pressed="true">
-                    All documents
-                    <span id="all-count">0</span>
-                </button>
-                <button class="tab" type="button" data-view="archived" aria-pressed="false">
-                    Archived
-                    <span id="archived-count">0</span>
-                </button>
-                <button class="tab" type="button" data-view="duplicates" aria-pressed="false">
-                    Duplicates
-                </button>
-            </nav>
-
             <section class="filters" aria-label="Search and filter documents">
                 <label class="search">
                     <span class="sr-only">
                         Search documents or case ID
                     </span>
+                    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.3"></circle>
+                        <path d="m15.5 15.5 4.2 4.2"></path>
+                    </svg>
                     <input id="search" type="search" placeholder="Search documents or case ID">
                 </label>
                 <label>
@@ -153,8 +122,22 @@
                 </label>
             </section>
 
+            <nav class="tabs" aria-label="Document views">
+                <button class="tab active" type="button" data-view="all" aria-pressed="true">
+                    All documents
+                    <span id="all-count">0</span>
+                </button>
+                <button class="tab" type="button" data-view="archived" aria-pressed="false">
+                    Archived
+                    <span id="archived-count">0</span>
+                </button>
+                <button class="tab" type="button" data-view="duplicates" aria-pressed="false">
+                    Duplicates
+                </button>
+            </nav>
+
             <p class="table-hint">
-                Select a file to view its details. Upload files from the individual case record.
+                View and manage documents using the filters above to find specific files.
             </p>
             <div class="table-container">
                 <table>
@@ -178,7 +161,11 @@
                     </tbody>
                 </table>
                 <p class="empty-state" id="empty-state" hidden>
-                    No matching documents found.
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3.5 7.5h6l2 2H20a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7.5Z"></path>
+                        <path d="M2.8 10.5h18.4"></path>
+                    </svg>
+                    <span id="empty-state-message">No matching documents found.</span>
                 </p>
             </div>
             <footer class="table-footer">
@@ -256,7 +243,7 @@
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js"></script>
+        <script src="../auth/guard.js?v=desktop-sidebar-hover-6"></script>
     </body>
 
 </html>

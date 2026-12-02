@@ -4,6 +4,8 @@ const records = ProtectStore.load();
 
 const byId = id => document.getElementById(id);
 const pageSize = 6;
+const recordListBox = document.querySelector('#records-page .table-container');
+const recordPagination = document.querySelector('#records-page .table-footer');
 const categoriesByStatus = {
     'Active Supervision': 'Probation Supervision',
     'Absconding probationer': 'Probation Supervision',
@@ -11,6 +13,27 @@ const categoriesByStatus = {
 };
 let currentPage = 1;
 let currentView = 'active';
+
+function fitRecordListAboveProfile() {
+    const sidebarFooter = document.querySelector('.sidebar-footer');
+    if (!sidebarFooter || window.matchMedia('(max-width: 650px)').matches) {
+        recordListBox.style.maxHeight = '';
+        recordListBox.style.overflowY = '';
+        return;
+    }
+
+    const availableHeight = sidebarFooter.getBoundingClientRect().top -
+        recordListBox.getBoundingClientRect().top -
+        recordPagination.getBoundingClientRect().height -
+        parseFloat(getComputedStyle(recordPagination).marginTop || '0') - 12;
+    if (availableHeight > 0) {
+        recordListBox.style.maxHeight = `${Math.floor(availableHeight)}px`;
+        recordListBox.style.overflowY = 'auto';
+    } else {
+        recordListBox.style.maxHeight = '';
+        recordListBox.style.overflowY = '';
+    }
+}
 
 function formatDate(value) {
     return new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', {
@@ -36,13 +59,35 @@ function filteredRecords() {
     });
 }
 
-function cell(text) {
+function recordIcon(paths) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const pathData of paths) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathData);
+        svg.append(path);
+    }
+    return svg;
+}
+
+function recordField(label, value, paths) {
     const td = document.createElement('td');
-    td.textContent = text;
+    td.className = 'record-detail-cell';
+    td.setAttribute('role', 'cell');
+    const heading = document.createElement('span');
+    heading.className = 'record-field-label';
+    heading.append(recordIcon(paths), document.createTextNode(label));
+    const valueElement = document.createElement('span');
+    valueElement.className = 'record-field-value';
+    if (typeof value === 'string') valueElement.textContent = value || '\u2014';
+    else valueElement.append(value);
+    td.append(heading, valueElement);
     return td;
 }
 
 function showDetails(title, paragraphs) {
+    byId('details-dialog').classList.remove('status-guide-dialog');
     byId('details-title').textContent = title;
     byId('details-content').replaceChildren(...paragraphs.map(text => {
         const p = document.createElement('p');
@@ -50,6 +95,37 @@ function showDetails(title, paragraphs) {
         return p;
     }));
     byId('details-dialog').showModal();
+}
+
+function showStatusGuide() {
+    const statuses = [
+        ['Absconding probationer', 'Difficult to contact or locate, and unresponsive or uncooperative during follow-ups.'],
+        ['Active Supervision', 'Cooperates, communicates regularly, and submits daily reports.'],
+        ['Under Investigation', 'Has yet to submit today’s report and is still being monitored.'],
+        ['Terminated', 'The case has officially closed, and supervision or investigation has ended.']
+    ];
+    const dialog = byId('details-dialog');
+    const list = document.createElement('ul');
+    list.className = 'status-guide-list';
+
+    for (const [status, description] of statuses) {
+        const item = document.createElement('li');
+        const dot = document.createElement('span');
+        const text = document.createElement('p');
+        const label = document.createElement('strong');
+
+        dot.className = 'status-guide-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        label.textContent = status;
+        text.append(label, ` — ${description}`);
+        item.append(dot, text);
+        list.append(item);
+    }
+
+    dialog.classList.add('status-guide-dialog');
+    byId('details-title').textContent = 'Case statuses';
+    byId('details-content').replaceChildren(list);
+    dialog.showModal();
 }
 
 function openRecord(record) {
@@ -74,7 +150,19 @@ function render() {
 
     list.slice(start, start + pageSize).forEach(record => {
         const row = document.createElement('tr');
+        row.setAttribute('role', 'row');
         const clientCell = document.createElement('td');
+        clientCell.className = 'record-client-cell';
+        clientCell.setAttribute('role', 'cell');
+        const avatar = document.createElement('span');
+        avatar.className = 'record-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.append(recordIcon([
+            'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+            'M4 21c.3-4.2 3.4-7 8-7s7.7 2.8 8 7'
+        ]));
+        const identity = document.createElement('div');
+        identity.className = 'record-identity';
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'client-button';
@@ -86,16 +174,25 @@ function render() {
         const id = document.createElement('span');
         id.className = 'case-id';
         id.textContent = record.docket || '\u2014';
-        clientCell.append(button, id);
+        identity.append(button, id);
+        clientCell.append(avatar, identity);
         const status = ProtectStore.caseStatus(record);
-        const statusCell = cell(status ? '' : '\u2014');
+        let statusValue = '\u2014';
         if (status) {
             const badge = document.createElement('span');
             badge.className = `status status-${status.toLowerCase().replaceAll(' ', '-')}`;
             badge.textContent = status;
-            statusCell.append(badge);
+            statusValue = badge;
         }
-        row.append(clientCell, cell(record.supervision), cell(record.officer), statusCell);
+        row.append(
+            clientCell,
+            recordField('Case Type', record.supervision, ['M3 6h7l2 2h9v11H3z', 'M3 9h18']),
+            recordField('Assigned Officer', record.officer, [
+                'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+                'M4 21c.3-4.2 3.4-7 8-7s7.7 2.8 8 7'
+            ]),
+            recordField('Case Status', statusValue, ['M3 12h4l3-7 4 14 3-7h4'])
+        );
         tbody.append(row);
     });
 
@@ -104,14 +201,11 @@ function render() {
     byId('active-count').textContent = records.length - archivedCount;
     document.querySelector('[data-view="archived"] span').textContent = archivedCount;
     byId('records-page').classList.toggle('archive-view', archived);
-    byId('archive-note').hidden = !archived;
-    const archiveSummary = byId('archive-summary');
-    archiveSummary.hidden = !archived;
-    archiveSummary.textContent = `${archivedCount} archived ${archivedCount === 1 ? 'case' : 'cases'} retained.`;
 
     const emptyState = byId('empty-state');
     emptyState.hidden = list.length > 0;
-    emptyState.textContent = archived && !archivedCount ? 'No archived cases yet.' : 'No matching records found.';
+    byId('empty-state-message').textContent = archived && !archivedCount
+        ? 'No archived cases yet.' : 'No matching records found.';
     byId('record-count').textContent = list.length
         ? `${start + 1}–${Math.min(start + pageSize, list.length)} of ${list.length}` : '0 records';
     byId('previous').disabled = currentPage === 1;
@@ -129,6 +223,9 @@ function render() {
         button.addEventListener('click', () => { currentPage = page; render(); });
         byId('page-buttons').append(button);
     }
+
+    window.ProtectSelects?.refreshAll();
+    fitRecordListAboveProfile();
 }
 
 ['search', 'officer-filter', 'status-filter', 'category-filter'].forEach(id => {
@@ -159,13 +256,10 @@ document.querySelectorAll('[data-view]').forEach(button => {
 });
 
 byId('previous').addEventListener('click', () => { currentPage--; render(); });
-byId('status-guide').addEventListener('click', () => showDetails('Case statuses', [
-    'Absconding probationer — Difficult to contact or locate, and unresponsive or uncooperative during follow-ups.',
-    'Active Supervision — Cooperates, communicates regularly, and submits daily reports.',
-    'Under Investigation — Has yet to submit today’s report and is still being monitored.',
-    'Terminated — The case has officially closed, and supervision or investigation has ended.'
-]));
+byId('status-guide').addEventListener('click', showStatusGuide);
 byId('next').addEventListener('click', () => { currentPage++; render(); });
+window.addEventListener('resize', fitRecordListAboveProfile);
+window.addEventListener('load', fitRecordListAboveProfile);
 const recordForm = byId('record-form');
 const mobileInput = byId('mobile-contact');
 const mobilePicker = window.intlTelInput(mobileInput, {
@@ -378,7 +472,6 @@ recordForm.addEventListener('submit', event => {
     byId('officer-filter').value = '';
     byId('status-filter').value = '';
     document.querySelector('[data-view="active"]').click();
-    byId('feedback').textContent = `${record.client} added for this browser tab.`;
 });
 
 byId('export-button').addEventListener('click', () => {

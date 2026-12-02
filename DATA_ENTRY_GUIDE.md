@@ -4,7 +4,7 @@
 
 Supabase email/password authentication is wired into the website. The dashboard pages do not yet query database tables. All preloaded sample rows and figures have been removed. Zero cards mean no data is loaded into the page, not a verified count from your Supabase project.
 
-Records > New record and the client edit form currently use browser-tab storage only. They are not Supabase inserts. Documents has no real upload form yet. Access & audit has no server-side administration yet. Adding rows in Supabase will not automatically populate these pages until database queries are implemented.
+Records > New record and the client edit form currently use browser-tab storage only. They are not Supabase inserts. Documents has no real upload form yet. The Access & audit page has been removed; server-side account administration and audit logging are not implemented. Adding rows in Supabase will not automatically populate these pages until database queries are implemented.
 
 No remote database rows, Supabase users, or stored files were deleted by this cleanup. The obsolete local seeded-record cache is discarded. New browser-entered records use a separate cache key.
 
@@ -24,13 +24,13 @@ No remote database rows, Supabase users, or stored files were deleted by this cl
 
 | Entity | Data to store | Used by |
 | --- | --- | --- |
-| officials | Auth user ID, name, role, active status | Access & audit, assigned officers |
+| officials | Auth user ID, name, role, active status | Assigned officers and future account administration |
 | cases | Case ID, client name, assigned officer, supervision, status, dates, contact/location fields | Records, client details, Analytics |
 | appointments | Linked case, date/time, purpose, arrival/completion status | Overview |
 | documents | Linked case, document title/category, private storage path, version, timestamps | Documents and client Documents tab |
 | follow_ups | Linked case/appointment, assigned officer, review status, review notes | Overview attention list |
-| access_requests | Requesting user, requested access, reason, decision, reviewer | Access & audit |
-| audit_events | Actor, action, timestamp, reference, result | Access & audit and Overview activity |
+| access_requests | Requesting user, requested access, reason, decision, reviewer | Future account administration |
+| audit_events | Actor, action, timestamp, reference, result | Overview activity and future trusted audit trail |
 
 4. Configure foreign keys, required fields, unique case identifiers, and sensible defaults before importing data.
 5. Add RLS policies that match the assigned-officer and supervisor rules. Authentication alone must not allow access to every case. Users should not be able to insert, rewrite, or delete authoritative audit events directly.
@@ -87,11 +87,11 @@ The Overview queries still need to be implemented.
 
 Do not type analytics totals manually. Analytics has no connected data source yet, so its export controls currently explain that no data is available.
 
-## Step 8: Populate Access & audit
+## Step 8: Implement account administration and auditing
 
 1. Authentication > Users creates the login account.
 2. A linked officials/profile row supplies the application's display name, assigned role, and status.
-3. Requests need an actual request form plus a restricted server-side review endpoint. The on-screen Manage and Review controls are not real account administration yet.
+3. Requests need an actual request form plus a restricted server-side review endpoint before they can be managed through an app interface.
 4. Write audit events on the server when real actions occur. Database triggers can capture writes; record access and exports need explicit trusted logging. A browser-generated event is not a trustworthy audit record.
 5. Grant read access to the audit trail only to the intended roles, and prevent browser updates/deletes.
 
