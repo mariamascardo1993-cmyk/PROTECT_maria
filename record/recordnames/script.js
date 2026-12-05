@@ -12,7 +12,13 @@ const overviewFields = [
     ['Age', 'age'], ['Sex', 'sex'], ['Mobile Number', 'contact'], ['Remarks', 'remarks'],
     ['Supervising-in-Charge', 'officer']
 ];
-let revealed = false;
+const overviewGroups = [
+    ['Personal Details', ['number', 'client', 'sex', 'age']],
+    ['Court and Case Details', ['docket', 'court', 'criminalCase', 'offense']],
+    ['Rehabilitation and Compliance', ['rehab', 'complied']],
+    ['Other Information', ['area', 'occupation', 'education', 'contact', 'remarks', 'officer']]
+];
+const overviewLabels = new Map(overviewFields.map(([label, key]) => [key, label]));
 
 function persist() {
     const saved = ProtectStore.save(records);
@@ -35,9 +41,10 @@ function historyEntry(date, title, detail) {
 }
 
 function render() {
-    document.title = `${client.client} | P.R.O.T.E.C.T`;
+    document.title = `${client.client} | PROTECT`;
     byId('client-name').textContent = client.client;
     byId('upload-case').textContent = `${client.client} \u00b7 ${client.caseId}`;
+    byId('upload-case-documents-title').textContent = `Documents for ${client.client}`;
     const avatar = byId('client-avatar');
     avatar.textContent = client.client.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
     if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(client.profilePhoto)) {
@@ -50,24 +57,28 @@ function render() {
     const archiveButton = byId('archive-button');
     archiveButton.textContent = client.archived ? 'Restore' : 'Terminate';
     archiveButton.title = client.archived ? 'Move this case to Active cases' : 'Move this case to Archived';
-    byId('case-headings').replaceChildren();
-    byId('case-values').replaceChildren();
-    overviewFields.forEach(([label, key]) => {
-        const th = document.createElement('th');
-        th.scope = 'col';
-        th.textContent = label;
-        const td = document.createElement('td');
-        let value = key === 'number' ? records.indexOf(client) + 1 : client[key];
-        if (key === 'contact' && value && !revealed) value = `\u2022\u2022\u2022\u2022 ${value.slice(-4)}`;
-        td.textContent = value === '' || value == null ? '\u2014' : value;
-        byId('case-headings').append(th);
-        byId('case-values').append(td);
+    const overviewCards = byId('overview-cards');
+    overviewCards.replaceChildren();
+    overviewGroups.forEach(([title, keys]) => {
+        const card = document.createElement('section');
+        card.className = 'overview-card';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        const fields = document.createElement('dl');
+        fields.className = 'overview-fields';
+
+        keys.forEach(key => {
+            const label = document.createElement('dt');
+            label.textContent = overviewLabels.get(key);
+            const valueElement = document.createElement('dd');
+            const value = key === 'number' ? records.indexOf(client) + 1 : client[key];
+            valueElement.textContent = value === '' || value == null ? '\u2014' : value;
+            fields.append(label, valueElement);
+        });
+
+        card.append(heading, fields);
+        overviewCards.append(card);
     });
-    byId('contact-number').textContent = client.contact
-        ? revealed ? client.contact : `\u2022\u2022\u2022\u2022 ${client.contact.slice(-4)}` : 'Not provided';
-    byId('residential-area').textContent = client.area || 'Not provided';
-    byId('reveal-button').disabled = !client.contact;
-    byId('reveal-button').textContent = revealed ? 'Hide contact' : 'Reveal contact \u2192';
     const history = byId('history-list');
     history.replaceChildren();
     const entries = client.history || [];
@@ -95,7 +106,20 @@ if (!client) {
     client.lastViewed = Date.now();
     ProtectStore.save(records);
 
-    const primaryEditFields = overviewFields.filter(([, key]) => key !== 'number');
+    const editFieldGroups = [
+        ['edit-case-fields', [
+            ['Name', 'client'], ['Docket No.', 'docket'], ['Court', 'court'],
+            ['Criminal Case No.', 'criminalCase'], ['Offense', 'offense'],
+            ['Rehab Type (OUT/IN)', 'rehab'], ['Completed', 'complied']
+        ]],
+        ['edit-personal-fields', [
+            ['Age', 'age'], ['Sex', 'sex'], ['Address', 'area'],
+            ['Occupation', 'occupation'], ['Educational Attainment', 'education'], ['Remarks', 'remarks']
+        ]],
+        ['edit-contact-fields', [
+            ['Mobile Number', 'contact'], ['Supervising-in-Charge', 'officer']
+        ]]
+    ];
     const additionalFields = [
         ['Start', 'start'], ['End', 'end'], ['Category', 'category'],
         ['Supervision', 'supervision'], ['Case Status', 'status'],
@@ -140,21 +164,34 @@ if (!client) {
         wrapper.append(input);
         container.append(wrapper);
     }
-    primaryEditFields.forEach(field => appendEditField(byId('edit-fields'), field));
+    editFieldGroups.forEach(([containerId, fields]) => {
+        fields.forEach(field => appendEditField(byId(containerId), field));
+    });
     additionalFields.forEach(field => appendEditField(byId('edit-additional-fields'), field));
-    const editFields = [...primaryEditFields, ...additionalFields];
+    const editFields = [...editFieldGroups.flatMap(([, fields]) => fields), ...additionalFields];
+    editForm.querySelectorAll('.case-edit-section').forEach(section => {
+        section.addEventListener('toggle', () => {
+            if (!section.open) return;
+            editForm.querySelectorAll('.case-edit-section').forEach(otherSection => {
+                if (otherSection !== section) otherSection.open = false;
+            });
+        });
+    });
     function closeEditor() {
         editForm.hidden = true;
+        byId('client-header').hidden = false;
+        byId('case-tabs').hidden = false;
         byId('case-content').hidden = false;
         byId('edit-button').focus();
     }
     byId('edit-button').addEventListener('click', () => {
         editFields.forEach(([, key]) => { editForm.elements.namedItem(key).value = client[key] ?? ''; });
-        const contact = editForm.elements.namedItem('contact');
-        if (!revealed && client.contact) contact.value = '';
-        contact.placeholder = !revealed && client.contact ? `\u2022\u2022\u2022\u2022 \u2022\u2022\u2022 ${client.contact.slice(-4)}` : '\u2014';
-        editForm.querySelector('details').open = false;
+        editForm.querySelectorAll('.case-edit-section').forEach((section, index) => {
+            section.open = index === 0;
+        });
         byId('edit-error').textContent = '';
+        byId('client-header').hidden = true;
+        byId('case-tabs').hidden = true;
         byId('case-content').hidden = true;
         editForm.hidden = false;
         byId('edit-title').focus();
@@ -174,7 +211,7 @@ if (!client) {
         const updated = { ...client, history: [...(client.history || [])] };
         editFields.forEach(([, key]) => {
             const value = String(values.get(key)).trim();
-            if (key === 'officer' || (key === 'contact' && !revealed && !value)) return;
+            if (key === 'officer') return;
             updated[key] = value;
             if (value && ['start', 'end'].includes(key)) updated[`${key}Status`] = '';
         });
@@ -188,7 +225,6 @@ if (!client) {
         closeEditor();
         render();
     });
-    byId('reveal-button').addEventListener('click', () => { revealed = !revealed; render(); });
     byId('archive-button').addEventListener('click', () => {
         client.archived = !client.archived;
         addEvent(client.archived ? 'Case terminated' : 'Case restored');
@@ -213,6 +249,7 @@ if (!client) {
     const senderInput = byId('document-sender');
     const selection = byId('upload-selection');
     const fileList = byId('case-document-files');
+    const uploadFileList = byId('upload-case-document-files');
     const fileSizes = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
     let selectedFile = null;
     function setCaseTab(view) {
@@ -237,6 +274,8 @@ if (!client) {
     function closeUpload() {
         clearDocument();
         byId('upload-panel').hidden = true;
+        byId('client-header').hidden = false;
+        byId('case-tabs').hidden = false;
         byId('case-content').hidden = false;
         byId('case-documents-title').focus();
     }
@@ -244,12 +283,14 @@ if (!client) {
     tabs.forEach(button => {
         button.addEventListener('click', () => {
             if (button.dataset.tab === 'documents') openUpload();
-            else setCaseTab('overview');
+            else {
+                if (!byId('upload-panel').hidden) closeUpload();
+                setCaseTab('overview');
+                button.focus();
+            }
         });
     });
     byId('open-upload').addEventListener('click', openUpload);
-    byId('back-to-documents').addEventListener('click', closeUpload);
-    byId('cancel-upload').addEventListener('click', closeUpload);
     byId('choose-document').addEventListener('click', () => fileInput.click());
 
     function updateFileSelection() {
@@ -295,25 +336,27 @@ if (!client) {
 
     function renderDocuments() {
         const entries = client.documents || [];
-        fileList.replaceChildren();
-        entries.forEach(entry => {
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'text-button';
-            button.textContent = entry.name;
-            button.addEventListener('click', async () => {
-                try {
-                    await ProtectDocumentFiles.download(entry);
-                } catch {
-                    byId('case-document-status').textContent = 'The file could not be downloaded.';
-                }
+        const lists = [
+            [fileList, byId('case-documents-empty'), byId('case-document-status')],
+            [uploadFileList, byId('upload-case-documents-empty'), byId('upload-case-document-status')]
+        ];
+
+        lists.forEach(([targetList, emptyMessage, statusMessage]) => {
+            targetList.replaceChildren();
+            entries.forEach(entry => {
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                link.className = 'text-button';
+                link.href = `../../document/document.html?file=${encodeURIComponent(entry.id)}`;
+                link.textContent = entry.name;
+                link.setAttribute('aria-label', `Open ${entry.name}`);
+                item.append(link);
+                targetList.append(item);
             });
-            item.append(button);
-            fileList.append(item);
+            targetList.hidden = entries.length === 0;
+            emptyMessage.hidden = entries.length > 0;
+            statusMessage.textContent = '';
         });
-        fileList.hidden = entries.length === 0;
-        byId('case-documents-empty').hidden = entries.length > 0;
         byId('document-total').textContent = entries.length;
     }
 
@@ -326,7 +369,7 @@ if (!client) {
         const file = selectedFile;
         const [type, size] = byId('selected-document-details').textContent.split(' \u00b7 ');
         let id;
-        const controls = [uploadButton, senderInput, byId('remove-document'), byId('cancel-upload'), byId('back-to-documents')];
+        const controls = [uploadButton, senderInput, byId('remove-document')];
         controls.forEach(control => { control.disabled = true; });
         selection.textContent = 'Uploading…';
         try {

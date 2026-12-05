@@ -121,17 +121,21 @@ function renderCaseSummary(date) {
         ['Terminated', 'terminated'],
         ['Absconding probationer', 'absconding']
     ]);
-    const counts = { active: 0, terminated: 0, absconding: 0, closed: 0, other: 0 };
+    const counts = { active: 0, terminated: 0, absconding: 0, closed: 0 };
     let probation = 0;
     let parole = 0;
     for (const record of records) {
         if (record.archived) counts.closed++;
-        else counts[statusKeys.get(ProtectStore.caseStatus(record)) || 'other']++;
+        else {
+            const key = statusKeys.get(ProtectStore.caseStatus(record));
+            if (key) counts[key]++;
+        }
         if (record.supervision === 'Probation') probation++;
         if (record.supervision === 'Parole') parole++;
     }
 
     const total = records.length;
+    const classifiedTotal = Object.values(counts).reduce((sum, count) => sum + count, 0);
     const activeShare = total ? counts.active / total * 100 : 0;
     document.getElementById('active-total').textContent = counts.active;
     document.getElementById('active-share-description').textContent = total
@@ -140,10 +144,10 @@ function renderCaseSummary(date) {
     document.getElementById('absconding-total').textContent = counts.absconding;
     document.getElementById('terminated-total').textContent = counts.terminated;
     document.getElementById('closed-total').textContent = counts.closed;
-    document.getElementById('case-total').textContent = `${total} total ${total === 1 ? 'case' : 'cases'}`;
+    document.getElementById('case-total').textContent = classifiedTotal === total
+        ? `${total} total ${total === 1 ? 'case' : 'cases'}`
+        : `${classifiedTotal} of ${total} cases categorized`;
     document.getElementById('supervision-breakdown').textContent = `Probation ${probation} · Parole ${parole}`;
-    document.getElementById('other-status-row').hidden = counts.other === 0;
-
     const bar = document.getElementById('case-status-bar');
     bar.replaceChildren();
     for (const [status, count] of Object.entries(counts)) {

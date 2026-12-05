@@ -94,8 +94,29 @@ body main .filters select.app-select:not([multiple]) {
     box-shadow: 0 8px 20px #41161c24;
 }
 
+.app-select-menu:not([hidden]) {
+    transform-origin: top center;
+    animation: app-select-menu-open 180ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.app-select-menu[data-placement="above"] {
+    transform-origin: bottom center;
+}
+
 .app-select-menu[hidden] {
     display: none !important;
+}
+
+@keyframes app-select-menu-open {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .app-select-option {
@@ -158,5 +179,11 @@ body main .filters select.app-select:not([multiple]) {
 
     .app-select-menu {
         max-width: calc(100vw - 16px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-select-menu:not([hidden]) {
+        animation: none;
     }
 }

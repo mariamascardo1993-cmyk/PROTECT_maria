@@ -189,9 +189,10 @@ body .page-header .header-actions > .export-button:hover .export-icon {
 }
 
 .records-page .tabs .tab.active {
-    border-color: #a7192b;
-    background: #a7192b;
-    color: #fff;
+    border-color: transparent;
+    border-bottom-color: #a7192b;
+    background: transparent;
+    color: var(--ink);
 }
 
 .records-page .tabs {
@@ -200,12 +201,32 @@ body .page-header .header-actions > .export-button:hover .export-icon {
     gap: 12px;
     width: 100%;
     overflow: visible;
+    border-bottom: 1px solid #e8ebef;
 }
 
 .records-page .tabs .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     width: 100%;
     min-width: 0;
     text-align: center;
+}
+
+.record-tab-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.records-page .tabs .tab span {
+    margin-left: 0;
 }
 
 
@@ -217,7 +238,7 @@ body .page-header .header-actions > .export-button:hover .export-icon {
 
 .search-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 42px;
+    grid-template-columns: minmax(0, 1fr) 36px;
     align-items: center;
     gap: 10px;
 }
@@ -263,29 +284,9 @@ input, select {
     stroke-linecap: round;
 }
 
-.filter-action {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    place-items: center;
-    border: 1px solid var(--orange);
-    border-radius: 11px;
-    background: #fff7f1;
-    color: var(--red);
-}
-
-.filter-action svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-}
-
 .filter-options {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
     gap: 15px;
 }
@@ -293,6 +294,50 @@ input, select {
 .filter-select {
     display: block;
     min-width: 0;
+}
+
+.category-filter-control {
+    position: relative;
+    z-index: 2;
+}
+
+.category-filter-control::after {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    right: calc(100% + 9px);
+    padding: 7px 10px;
+    border: 1px solid #f57d26;
+    border-radius: 7px;
+    background: #7d1827;
+    color: #fff;
+    content: attr(data-tooltip);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(8px, -50%);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+}
+
+.category-filter-control:hover::after,
+.category-filter-control:focus-within::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .category-filter-control::after,
+    .category-filter-control:hover::after,
+    .category-filter-control:focus-within::after {
+        transform: translateY(-50%);
+        transition: none;
+    }
 }
 
 body main .filters select:not([multiple]) {
@@ -322,9 +367,24 @@ body main .filters select:not([multiple])::picker-icon {
 .category-controls {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 10px;
+}
+
+#records-page #category-filter {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 11px;
+    background-color: #fff7f1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7192b' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4'/%3E%3C/svg%3E");
+    background-position: center;
+    background-size: 18px;
+    color: transparent;
+    font-size: 0;
 }
 
 .filters .status-guide {
@@ -370,6 +430,7 @@ body main .filters select:not([multiple])::picker-icon {
     grid-template-columns: minmax(180px, 1.3fr) repeat(3, minmax(120px, 1fr));
     align-items: center;
     min-height: 84px;
+    cursor: pointer;
     border: 1px solid var(--orange);
     border-radius: 12px;
     background: linear-gradient(145deg, #fffaf6 0%, #ffebdc 100%);
@@ -380,6 +441,17 @@ body main .filters select:not([multiple])::picker-icon {
 .record-table tbody tr:hover {
     border-color: #e47728;
     box-shadow: 0 6px 16px #8f3b1a1c;
+}
+
+.record-table tbody tr:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+
+.record-table tbody tr:hover .client-name,
+.record-table tbody tr:focus-visible .client-name {
+    color: var(--red);
+    text-decoration: underline;
 }
 
 .record-table td {
@@ -400,9 +472,18 @@ body main .filters select:not([multiple])::picker-icon {
     height: 42px;
     flex: 0 0 42px;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 50%;
     background: #fbe8ed;
     color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.record-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
 }
 
 .record-avatar svg {
@@ -420,20 +501,12 @@ body main .filters select:not([multiple])::picker-icon {
     overflow-wrap: anywhere;
 }
 
-.client-button {
+.client-name {
     display: block;
-    padding: 0;
-    border: 0;
-    background: transparent;
     color: var(--ink);
     text-align: left;
     font-weight: 600;
     font-size: 17px;
-}
-
-.client-button:hover {
-    color: var(--red);
-    text-decoration: underline;
 }
 
 .case-id {
@@ -500,9 +573,24 @@ body main .filters select:not([multiple])::picker-icon {
     color: #b70c2b;
 }
 
+.status-absconding-probationer {
+    background: transparent;
+    font-weight: 700;
+}
+
+.status-absconding-probationer::before {
+    animation: status-dot-blink 0.6s steps(1, end) infinite;
+}
+
 .status-review-due, .status-under-investigation {
     background: #fff0e6;
     color: #a44208;
+}
+
+.status-under-investigation {
+    background: transparent;
+    color: #896700;
+    font-weight: 700;
 }
 
 .status-compliant, .status-active-supervision {
@@ -510,12 +598,20 @@ body main .filters select:not([multiple])::picker-icon {
     color: #126542;
 }
 
-.status-terminated {
-    background: #f0e7fa;
-    color: #67349a;
+.status-active-supervision {
+    background: transparent;
+    font-weight: 700;
 }
 
-.status-compliant::before, .status-active-supervision::before, .status-absconding-probationer::before {
+.status-terminated {
+    background: transparent;
+    color: #67349a;
+    font-weight: 700;
+}
+
+.status-compliant::before, .status-active-supervision::before,
+.status-absconding-probationer::before, .status-under-investigation::before,
+.status-terminated::before {
     content: '';
     display: inline-block;
     width: 7px;
@@ -523,6 +619,11 @@ body main .filters select:not([multiple])::picker-icon {
     margin-right: 7px;
     border-radius: 50%;
     background: currentColor;
+}
+
+.status-under-investigation::before {
+    background: #e0ad00;
+    animation: status-dot-blink 0.6s steps(1, end) infinite;
 }
 
 .table-footer {
@@ -574,7 +675,7 @@ button:disabled {
     min-height: 82px;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 3px;
     margin: 0;
     padding: 8px 12px;
@@ -587,6 +688,130 @@ button:disabled {
 
 .record-results .empty-state[hidden] {
     display: none;
+}
+
+#records-page .tabs {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    margin-bottom: 12px;
+    padding: 3px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f4f6;
+}
+
+#records-page .tabs::before {
+    position: absolute;
+    z-index: 0;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: #fbdad7;
+    content: "";
+    pointer-events: none;
+    transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+
+#records-page.archive-view .tabs::before {
+    transform: translateX(100%);
+}
+
+#records-page .tabs .tab {
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #414652;
+    font-size: 13px;
+    transition: color .22s ease;
+}
+
+#records-page .tabs .tab.active {
+    background: transparent;
+    color: #a7192b;
+    font-weight: 600;
+}
+
+#records-page .tabs .tab:hover:not(.active) {
+    background: transparent;
+}
+
+#records-page .record-search-row {
+    margin: 10px 0;
+}
+
+#records-page .search input {
+    height: 36px;
+}
+
+#records-page .filters {
+    margin: 10px 0;
+}
+
+#records-page .search input,
+#records-page .filters select:not([multiple]) {
+    font-size: 12px;
+}
+
+#records-page .filters select:not([multiple]) {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 36px 0 12px;
+    border-radius: 18px;
+    background-position: right 11px center;
+    background-size: 13px;
+}
+
+#records-page .filters .status-guide {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+#records-page .record-table td {
+    font-size: 13px;
+}
+
+#records-page .case-id {
+    font-size: 11px;
+}
+
+#records-page .record-table .status {
+    font-size: 12px;
+}
+
+#records-page .record-results .empty-state {
+    min-height: 64px;
+    margin-top: 20px;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+#records-page .table-footer {
+    margin-top: 9px;
+    font-size: 12px;
+}
+
+#records-page .pagination .button,
+#records-page .page-button {
+    min-height: 28px;
+    padding: 4px 9px;
+    font-size: 11px;
 }
 
 .empty-state-icon {
@@ -718,8 +943,14 @@ dialog.status-guide-dialog .status-guide-list li:nth-child(4) .status-guide-dot 
 }
 
 @media (prefers-reduced-motion: reduce) {
-    dialog.status-guide-dialog .status-guide-dot {
+    dialog.status-guide-dialog .status-guide-dot,
+    .status-absconding-probationer::before,
+    .status-under-investigation::before {
         animation: none;
+    }
+
+    .offense-toggle svg {
+        transition: none;
     }
 }
 
@@ -753,10 +984,15 @@ dialog p {
 
 .record-wizard h1 {
     color: #b41e31;
+    margin-bottom: 4px;
+    font-size: 32px;
+    line-height: 1.15;
 }
 
 .wizard-intro {
-    margin: 32px 0 22px;
+    margin: 7px 0 17px;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .wizard-intro, .wizard-hint, .photo-controls small {
@@ -766,24 +1002,56 @@ dialog p {
 .wizard-steps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    align-items: center;
+    gap: 8px;
     list-style: none;
-    margin: 0 0 26px;
-    padding: 14px 16px;
-    border-radius: 9px;
-    background: #f8f8f9;
+    margin: 0 0 18px;
+    padding: 6px;
+    border: 1px solid #f3e5d7;
+    border-radius: 999px;
+    background: #fffaf5;
     color: #64728a;
     font-weight: 600;
+    font-size: 13px;
 }
 
 .wizard-steps li {
-    padding: 15px 14px;
-    border-radius: 8px;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #fff;
+    text-align: center;
 }
 
 .wizard-steps [aria-current="step"] {
-    background: #fdf0e7;
-    color: #96400a;
+    border-color: #ffd18a;
+    background: #fff0c7;
+    color: #74421a;
+}
+
+.step-number {
+    display: inline-grid;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid #d5d9df;
+    border-radius: 50%;
+    background: #fff;
+    color: #697488;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.wizard-steps [aria-current="step"] .step-number {
+    border-color: #f2a429;
+    background: #f2a429;
+    color: #fff;
 }
 
 .wizard-panel {
@@ -791,8 +1059,9 @@ dialog p {
 }
 
 .wizard-panel h2 {
-    margin: 0 0 21px;
-    font-size: 20px;
+    margin: 0 0 16px;
+    color: #4a1b22;
+    font-size: 19px;
 }
 
 .wizard-grid {
@@ -812,24 +1081,130 @@ dialog p {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 14px 18px;
+    gap: 12px 16px;
 }
 
 .wizard-grid label {
     display: grid;
     align-content: start;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
-    color: #56647d;
-    font-size: 14px;
+    color: #414b5e;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.wizard-grid input:not([type="file"], .iti__search-input), .wizard-grid select {
+.offense-field {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    min-width: 0;
+    color: #414b5e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.offense-control {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    height: 38px;
+    border: 1px solid #f57d26;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+#record-wizard .wizard-grid .offense-control > input {
     width: 100%;
     min-width: 0;
-    height: var(--dashboard-control-height);
-    padding: 0 11px;
-    border-color: #cfd6e0;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 42px 0 11px;
+    border: 0;
+    border-radius: inherit;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    color: #30394b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.offense-control:focus-within {
+    border-color: #f57d26;
+    box-shadow: 0 0 0 3px #f57d2633;
+}
+
+#record-wizard .wizard-grid .offense-control > .offense-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #a7192b;
+    cursor: pointer;
+}
+
+#record-wizard .wizard-grid .offense-control > .offense-toggle:hover {
+    border: 0;
+    background: transparent;
+}
+
+#record-wizard .wizard-grid .offense-control > .offense-toggle:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+}
+
+.offense-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 180ms ease;
+}
+
+.offense-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.offense-menu .app-select-option > span:last-child {
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+#record-wizard .personal-fields-grid input:not([type="file"], .iti__search-input),
+#record-wizard .personal-fields-grid select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid #f57d26;
+    border-radius: 7px;
+    background-color: #fff;
+    color: #30394b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#record-wizard .personal-fields-grid input:not([type="file"], .iti__search-input):focus-visible,
+#record-wizard .personal-fields-grid select:focus-visible {
+    border-color: #d65f16;
+    outline: 2px solid #f57d2633;
+    outline-offset: 1px;
 }
 
 .paired-fields {
@@ -860,21 +1235,30 @@ dialog p {
     border-radius: 10px;
 }
 
+#record-wizard .wizard-grid .paired-fields:focus-within {
+    border-color: #f57d26;
+    box-shadow: 0 0 0 3px #f57d2633;
+}
+
+#record-wizard .wizard-grid .paired-fields > :is(input, select):focus-visible {
+    outline: none;
+    border-radius: 0;
+}
+
 .wizard-grid .paired-fields:not(.docket-field) > select {
     border-inline-end: 1px solid #cfd6e0;
     text-overflow: ellipsis;
 }
 
+#record-wizard .wizard-grid .paired-fields:not(.docket-field) > select {
+    padding-right: 36px;
+    border-inline-end: 1px solid #cfd6e0;
+    background-position: right 16px center;
+}
+
 .docket-field {
-    grid-template-columns: auto auto minmax(0, 1fr);
-}
-
-.docket-separator {
-    visibility: hidden;
-}
-
-.docket-field:has(select:valid) .docket-separator {
-    visibility: visible;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
 }
 
 .photo-panel {
@@ -894,24 +1278,33 @@ dialog p {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    min-height: 0;
-    padding: 16px;
+    align-self: start;
+    gap: 9px;
+    min-height: 244px;
+    padding: 12px;
+    border: 1px dashed #f2b37e;
+    border-radius: 9px;
+    background: #fffaf5;
     text-align: center;
 }
 
 .photo-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 72px;
-    width: 72px;
-    height: 72px;
+    flex: 0 0 100px;
+    width: 100px;
+    height: 100px;
     overflow: hidden;
     border-radius: 50%;
-    background: #fdf0e7;
+    background: transparent;
     color: var(--red);
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 650;
+}
+
+.photo-placeholder-icon {
+    width: 100%;
+    height: 100%;
 }
 
 .photo-avatar img {
@@ -921,27 +1314,33 @@ dialog p {
 }
 
 .photo-controls p {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     font-weight: 600;
-}
-
-.photo-controls .button {
-    min-height: 34px;
-    min-width: 160px;
-    padding: 5px 12px;
     font-size: 13px;
 }
 
-.photo-remove {
-    border: 0;
-    background: transparent;
-    color: var(--red);
-    text-decoration: underline;
+.photo-controls .button {
+    min-height: 32px;
+    min-width: 120px;
+    padding: 5px 10px;
+    border-color: #f2b37e;
+    border-radius: 7px;
+    color: #a7192b;
+    font-size: 13px;
+}
+
+.photo-controls .button[hidden] {
+    display: none;
+}
+
+.photo-controls .photo-remove {
+    text-decoration: none;
 }
 
 .photo-controls small {
     display: block;
-    margin-top: 8px;
+    margin-top: 6px;
+    font-size: 11px;
 }
 
 .wizard-steps .is-complete {
@@ -965,47 +1364,66 @@ dialog p {
 .review-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    align-items: stretch;
+    gap: 20px;
     color: #344157;
 }
 
 .review-card {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    padding: 16px 19px 28px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 18px 20px;
+    border: 1px solid #f0c4a2;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #fffdfa, #fff);
+    box-shadow: 0 4px 14px #30394b0a;
 }
 
 .review-card h3 {
-    margin: 0 0 14px;
+    margin: 0 0 8px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #f3e5d7;
+    color: #4a1b22;
     font-size: 17px;
 }
 
 .review-card dl {
     display: grid;
-    gap: 9px;
+    gap: 0;
     margin: 0;
 }
 
 .review-card dl > div {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
     align-items: baseline;
+    padding: 3px 0;
+    border-bottom: 1px solid #f1f0ee;
+}
+
+.review-card dl > div:last-child {
+    border-bottom: 0;
 }
 
 #review-personal > div:last-child {
-    margin-top: 12px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #f3e5d7;
 }
 
 .review-card dt {
     color: #64728a;
     font-size: 12px;
+    line-height: 1.4;
 }
 
 .review-card dd {
     margin: 0;
     font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
@@ -1041,20 +1459,34 @@ dialog p {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 38px;
+    margin-top: 20px;
 }
 
 .wizard-actions .button {
-    min-height: var(--dashboard-control-height);
-    min-width: 120px;
+    min-height: 38px;
+    min-width: 96px;
+    padding: 6px 15px;
+    border-radius: 8px;
+    font-size: 14px;
 }
 
 .wizard-actions .primary {
-    min-width: 253px;
+    min-width: 140px;
 }
 
 .wizard-actions .button[hidden] {
     display: none;
+}
+
+#record-wizard #cancel-button {
+    border-color: #b41e31;
+    background: #b41e31;
+    color: #fff;
+}
+
+#record-wizard #cancel-button:hover:not(:disabled) {
+    border-color: #a7192b;
+    background: #a7192b;
 }
 
 .dialog-actions {
@@ -1167,6 +1599,22 @@ dialog p {
     .personal-fields-grid {
         grid-template-columns: 1fr;
     }
+}
+
+@media (min-width: 651px) {
+    body {
+        overflow: hidden;
+    }
+
+    .records-page {
+        height: calc(100vh - 65px);
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .records-page::-webkit-scrollbar {
+        display: none;
+    }
 
     .wizard-panel {
         min-height: 0;
@@ -1188,10 +1636,13 @@ dialog p {
     }
 
     .personal-details-grid .photo-panel {
-        flex-direction: row;
-        justify-content: flex-start;
-        min-height: 124px;
-        text-align: left;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        margin-top: 24px;
+        min-height: 244px;
+        text-align: center;
     }
 
     .wizard-actions {
@@ -1206,60 +1657,20 @@ dialog p {
 @media (min-width: 651px) and (min-height: 751px) and (max-height: 856px) {
     .record-wizard h1 {
         margin-bottom: 10px;
-        font-size: 36px;
+        font-size: 32px;
     }
 
     .wizard-intro {
-        margin: 24px 0 18px;
+        margin: 8px 0 16px;
     }
 
     .wizard-steps {
-        margin-bottom: 20px;
-        padding: 12px 16px;
-    }
-
-    .wizard-steps li {
-        padding: 12px 12px;
-    }
-
-    .wizard-panel {
-        min-height: 380px;
-    }
-
-    .wizard-panel h2 {
         margin-bottom: 18px;
-    }
-
-    .personal-fields-grid {
-        gap: 12px 14px;
-    }
-
-    .wizard-grid label {
-        gap: 5px;
-    }
-
-    .wizard-actions {
-        margin-top: 26px;
-    }
-}
-
-@media (min-width: 651px) and (max-height: 750px) {
-    .record-wizard h1 {
-        margin-bottom: 8px;
-        font-size: 34px;
-    }
-
-    .wizard-intro {
-        margin: 18px 0 14px;
-    }
-
-    .wizard-steps {
-        margin-bottom: 14px;
-        padding: 8px 16px;
+        padding: 6px;
     }
 
     .wizard-steps li {
-        padding: 9px 10px;
+        padding: 8px 10px;
     }
 
     .wizard-panel {
@@ -1268,11 +1679,51 @@ dialog p {
 
     .wizard-panel h2 {
         margin-bottom: 14px;
-        font-size: 18px;
     }
 
     .personal-fields-grid {
         gap: 10px 14px;
+    }
+
+    .wizard-grid label {
+        gap: 4px;
+    }
+
+    .wizard-actions {
+        margin-top: 16px;
+    }
+}
+
+@media (min-width: 651px) and (max-height: 750px) {
+    .record-wizard h1 {
+        margin-bottom: 8px;
+        font-size: 30px;
+    }
+
+    .wizard-intro {
+        margin: 6px 0 12px;
+    }
+
+    .wizard-steps {
+        margin-bottom: 12px;
+        padding: 6px;
+    }
+
+    .wizard-steps li {
+        padding: 7px 8px;
+    }
+
+    .wizard-panel {
+        min-height: 0;
+    }
+
+    .wizard-panel h2 {
+        margin-bottom: 12px;
+        font-size: 18px;
+    }
+
+    .personal-fields-grid {
+        gap: 8px 12px;
     }
 
     .wizard-grid label {
@@ -1282,7 +1733,7 @@ dialog p {
 
     .wizard-grid input:not([type="file"], .iti__search-input),
     .wizard-grid select {
-        height: 42px;
+        height: 38px;
     }
 
     .personal-details-grid .photo-panel {
@@ -1291,9 +1742,9 @@ dialog p {
     }
 
     .photo-avatar {
-        flex-basis: 60px;
-        width: 60px;
-        height: 60px;
+        flex-basis: 100px;
+        width: 100px;
+        height: 100px;
     }
 
     .photo-controls p {
@@ -1313,22 +1764,22 @@ dialog p {
     }
 
     .wizard-actions .button {
-        min-height: 42px;
+        min-height: 38px;
     }
 }
 
 @media (min-width: 651px) and (max-height: 700px) {
     .wizard-intro {
-        margin: 10px 0 2px;
+        margin: 5px 0 8px;
     }
 
     .wizard-steps {
-        margin-bottom: 6px;
-        padding: 6px 16px;
+        margin-bottom: 8px;
+        padding: 4px;
     }
 
     .wizard-steps li {
-        padding: 7px 10px;
+        padding: 6px 8px;
     }
 
     .personal-fields-grid {
@@ -1344,9 +1795,10 @@ dialog p {
         font-size: 12px;
     }
 
-    .wizard-grid input:not([type="file"], .iti__search-input),
-    .wizard-grid select {
-        height: 40px;
+    #record-wizard .wizard-grid input:not([type="file"], .iti__search-input),
+    #record-wizard .wizard-grid select {
+        height: 36px;
+        min-height: 36px;
     }
 
     .wizard-hint {
@@ -1366,4 +1818,31 @@ dialog p {
 .mobile-number .iti {
     width: 100%;
     margin-top: 6px;
+}
+
+#record-wizard .mobile-number .iti {
+    height: 38px;
+    border: 1px solid #f57d26;
+    border-radius: 7px;
+    background: #fff;
+}
+
+#record-wizard .mobile-number .iti:focus-within {
+    border-color: #d65f16;
+    box-shadow: 0 0 0 2px #f57d2633;
+}
+
+#record-wizard .mobile-number .iti__selected-country {
+    padding-right: 12px;
+    border: 0;
+}
+
+#record-wizard .mobile-number input.iti__tel-input {
+    height: 36px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background-color: transparent;
+    text-indent: 12px;
 }

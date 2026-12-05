@@ -51,7 +51,11 @@
     function positionMenu(widget) {
         const rect = widget.select.getBoundingClientRect();
         const maxHeight = Math.max(80, Math.min(280, window.innerHeight - 24));
-        const width = Math.min(rect.width, window.innerWidth - 16);
+        const configuredWidth = Number(widget.select.dataset.menuWidth);
+        const requestedWidth = Number.isFinite(configuredWidth) && configuredWidth > 0
+            ? configuredWidth
+            : rect.width;
+        const width = Math.min(requestedWidth, window.innerWidth - 16);
         const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
         widget.menu.style.maxHeight = `${maxHeight}px`;
         widget.menu.style.width = `${width}px`;
@@ -61,6 +65,7 @@
         const top = fitsBelow
             ? rect.bottom + 4
             : Math.max(8, rect.top - menuHeight - 4);
+        widget.menu.dataset.placement = fitsBelow ? 'below' : 'above';
         widget.menu.style.left = `${left}px`;
         widget.menu.style.top = `${top}px`;
     }

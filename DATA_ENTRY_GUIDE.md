@@ -1,4 +1,4 @@
-# Adding real data to P.R.O.T.E.C.T
+# Adding real data to PROTECT
 
 ## Current state
 

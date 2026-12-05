@@ -43,3 +43,26 @@ document.querySelectorAll('main.dashboard .page-header').forEach(header => {
         actions.prepend(utilities);
     }
 });
+
+let skipSidebarPageTransition = false;
+
+document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const link = target.closest('.sidebar .nav-link, .sidebar-footer > a.officer');
+    if (!(link instanceof HTMLAnchorElement)
+        || event.defaultPrevented
+        || event.button !== 0
+        || event.metaKey
+        || event.ctrlKey
+        || event.shiftKey
+        || event.altKey) return;
+
+    skipSidebarPageTransition = true;
+}, true);
+
+window.addEventListener('pageswap', event => {
+    if (!skipSidebarPageTransition || !event.viewTransition) return;
+    event.viewTransition.skipTransition();
+});

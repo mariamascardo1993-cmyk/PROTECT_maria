@@ -4,12 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Documents | P.R.O.T.E.C.T
+            Documents | PROTECT
         </title>
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <link rel="stylesheet" href="style.css?v=document-filename-fit-1">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-32">
         <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
-        <script src="../system-header.js?v=1" defer></script>
+        <script src="../system-header.js?v=3" defer></script>
         <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
@@ -18,10 +18,10 @@
     <body>
         <aside class="sidebar">
             <header class="brand">
-                <a class="brand-link" href="../overview/overview.html" aria-label="P.R.O.T.E.C.T overview">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
                     <img class="seal" src="../signin/logo.png" alt="Parole and Probation Administration seal">
                     <span>
-                        P.R.O.T.E.C.T.
+                        PROTECT
                     </span>
                 </a>
                 <p>
@@ -124,21 +124,29 @@
 
             <nav class="tabs" aria-label="Document views">
                 <button class="tab active" type="button" data-view="all" aria-pressed="true">
-                    All documents
-                    <span id="all-count">0</span>
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 3h8l4 4v14H6z"></path>
+                        <path d="M14 3v5h5M9 13h6M9 17h6"></path>
+                    </svg>
+                    <span class="tab-label">All documents</span>
+                    <span class="tab-count" id="all-count">0</span>
                 </button>
                 <button class="tab" type="button" data-view="archived" aria-pressed="false">
-                    Archived
-                    <span id="archived-count">0</span>
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                    </svg>
+                    <span class="tab-label">Archived</span>
+                    <span class="tab-count" id="archived-count">0</span>
                 </button>
                 <button class="tab" type="button" data-view="duplicates" aria-pressed="false">
-                    Duplicates
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M8 3h11v15H8zM5 7H4v14h11v-3"></path>
+                    </svg>
+                    <span class="tab-label">Duplicates</span>
+                    <span class="tab-count" id="duplicates-count">0</span>
                 </button>
             </nav>
 
-            <p class="table-hint">
-                View and manage documents using the filters above to find specific files.
-            </p>
             <div class="table-container">
                 <table>
                     <thead>
@@ -191,19 +199,16 @@
 
         <main class="records-page document-detail" id="document-detail" hidden>
             <header class="document-detail-header">
+                <a class="button primary" href="document.html">Documents</a>
                 <h1 id="preview-title"></h1>
-                <a class="button secondary" href="document.html">&larr; Documents</a>
             </header>
             <div class="document-detail-layout">
-                <section class="document-preview-panel" aria-labelledby="document-name">
-                    <article class="document-preview-sheet">
-                        <p class="document-preview-label">Document preview</p>
-                        <h2 id="document-name"></h2>
-                        <p id="preview-client"></p>
-                        <p class="document-meta" id="preview-case-id"></p>
-                        <h3>Document information</h3>
-                        <dl id="preview-details"></dl>
-                    </article>
+                <section class="document-preview-panel" aria-label="Document preview">
+                    <div class="pdf-document" id="pdf-document" role="region" aria-label="PDF pages" hidden></div>
+                    <iframe class="document-file-preview" id="document-file-preview" title="Document contents" hidden></iframe>
+                    <p class="document-preview-message" id="document-preview-message" role="status" hidden>
+                        Loading document preview…
+                    </p>
                 </section>
                 <aside class="document-detail-sidebar">
                     <section class="document-file-card">
@@ -214,10 +219,6 @@
                         <p class="document-meta" id="linked-case-id"></p>
                         <button class="button secondary" id="download-document" type="button">Download file</button>
                         <p id="preview-feedback" role="status"></p>
-                    </section>
-                    <section class="document-archive-card">
-                        <h2 id="document-status"></h2>
-                        <p>Files follow the linked case. Terminating a case archives its documents.</p>
                     </section>
                 </aside>
             </div>
@@ -238,8 +239,7 @@
 
         <script src="../record/data.js"></script>
         <script src="../record/document-files.js"></script>
-        <script src="script.js">
-        </script>
+        <script type="module" src="script.js?v=document-filename-fit-1"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>

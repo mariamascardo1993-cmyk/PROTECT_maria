@@ -42,9 +42,21 @@
     }
 
     function profileImageUrl(user) {
+        if (user.id) {
+            try {
+                const savedPicture = localStorage.getItem(`protect-profile-picture:${user.id}`);
+                if (savedPicture?.length <= 180000 &&
+                    /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(savedPicture)) return savedPicture;
+            } catch (error) {
+                console.error('Unable to read the saved profile picture.', error);
+            }
+        }
+
         const metadata = user.user_metadata || {};
         const candidate = metadata.avatar_url || metadata.picture || metadata.photo_url;
         if (typeof candidate !== 'string' || !candidate.trim()) return null;
+        if (candidate.length <= 180000 &&
+            /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(candidate)) return candidate;
         try {
             const url = new URL(candidate, location.origin);
             return url.protocol === 'https:' || url.origin === location.origin ? url.href : null;
@@ -147,7 +159,7 @@
             hoverTimer = window.setTimeout(() => {
                 if (!pointerInside || !desktop.matches) return;
                 expand();
-            }, 1000);
+            }, 300);
         });
 
         sidebar.addEventListener('pointerleave', () => {

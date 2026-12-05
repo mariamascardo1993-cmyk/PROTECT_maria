@@ -9,6 +9,8 @@ MOBILE_ROOT = PROJECT.parent / 'Protect_mobile'
 ROOT = PROJECT
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript'}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 

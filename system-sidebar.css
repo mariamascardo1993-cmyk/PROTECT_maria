@@ -102,7 +102,7 @@
     color: #fff3d4;
     font-size: 0;
     text-align: center;
-    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    transition: background 600ms ease, border-color 600ms ease, color 600ms ease, box-shadow 600ms ease;
 }
 
 .nav-link::before {
@@ -196,6 +196,7 @@
     height: 36px;
     overflow: hidden;
     border: 2px solid #ffffff80;
+    border-radius: 50%;
     background: #e7d6ca;
     color: #7a2834;
 }
@@ -361,9 +362,7 @@ textarea {
 .panel,
 .detail-card,
 .document-preview-panel,
-.document-preview-sheet,
 .document-file-card,
-.document-archive-card,
 .upload-card,
 .profile-card,
 .table-container,
@@ -691,7 +690,7 @@ body .appointments .completion-badge {
     }
 
     .sidebar.is-expanded .officer[aria-current="page"] {
-        outline: 2px solid var(--orange);
+        outline: none;
     }
 
     .sidebar.is-expanded .officer > div:last-child {
@@ -983,5 +982,85 @@ body .page-header .header-actions label select:not([multiple]) {
     body .profile-header h1,
     body .client-header h1 {
         font-size: 26px;
+    }
+}
+
+button,
+.button,
+[role="button"] {
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease,
+        filter 180ms ease;
+}
+
+button:active:not(:disabled),
+.button:active,
+[role="button"]:active {
+    transform: scale(0.97);
+    filter: brightness(0.96);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not(:active):hover,
+    .button:not(:active):hover,
+    [role="button"]:not(:active):hover {
+        transform: translateY(-1px);
+    }
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: app-page-out 160ms ease both;
+}
+
+::view-transition-new(root) {
+    animation: app-page-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes app-page-out {
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes app-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .button,
+    [role="button"] {
+        transition: none !important;
+    }
+
+    button:active,
+    .button:active,
+    [role="button"]:active,
+    button:hover,
+    .button:hover,
+    [role="button"]:hover {
+        transform: none;
+        filter: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
     }
 }

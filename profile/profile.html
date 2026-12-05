@@ -4,12 +4,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            My profile | P.R.O.T.E.C.T
+            My profile | PROTECT
         </title>
         <link rel="stylesheet" href="../record/style.css">
-        <link rel="stylesheet" href="style.css?v=profile-active-avatar-1">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
-        <script src="../system-header.js?v=1" defer></script>
+        <link rel="stylesheet" href="style.css?v=profile-photo-upload-3">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-32">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <script src="../system-header.js?v=3" defer></script>
+        <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
     </head>
@@ -17,10 +19,10 @@
     <body>
         <aside class="sidebar">
             <header class="brand">
-                <a class="brand-link" href="../overview/overview.html" aria-label="P.R.O.T.E.C.T overview">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
                     <img class="seal" src="../signin/logo.png" alt="">
                     <span>
-                        P.R.O.T.E.C.T.
+                        PROTECT
                     </span>
                 </a>
                 <p>
@@ -74,38 +76,113 @@
                 </div>
             </header>
 
-            <section class="profile-card account-identity" aria-labelledby="profile-account">
-                <div class="profile-avatar" aria-hidden="true"></div>
-                <div>
-                    <h2 id="profile-account" data-account-email>Signed-in account</h2>
+            <section class="profile-layout" aria-label="Account overview">
+                <div class="profile-identity-column">
+                    <section class="profile-card account-identity" aria-labelledby="profile-account">
+                        <button class="profile-avatar-button" type="button" data-profile-picture-button aria-label="Add profile picture">
+                            <svg class="profile-avatar" data-profile-picture-placeholder viewBox="0 0 64 64" aria-hidden="true">
+                                <circle class="profile-avatar-ring" cx="32" cy="32" r="27"></circle>
+                                <circle class="profile-avatar-person" cx="32" cy="24" r="8"></circle>
+                                <path class="profile-avatar-person" d="M16 51c1.6-9.2 7.3-14 16-14s14.4 4.8 16 14"></path>
+                            </svg>
+                            <img class="profile-avatar profile-avatar-image" data-profile-picture hidden alt="">
+                        </button>
+                        <input id="profile-picture-input" type="file" accept="image/jpeg,image/png" hidden>
+                        <p class="profile-picture-hint" data-profile-picture-status aria-live="polite">Click to add or change your picture. Saved in this browser.</p>
+                        <p class="profile-picture-error" data-profile-picture-error role="alert"></p>
+                        <div class="account-identity-details">
+                            <h2 id="profile-account" data-account-email>Signed-in account</h2>
+                            <p class="account-role" data-account-role>Role not assigned</p>
+                        </div>
+                        <span class="account-badge">Signed in</span>
+                        <div class="account-office-field">
+                            <div class="account-office-select">
+                                <select id="profile-office-select" aria-label="City office">
+                                    <option value="" selected disabled>Choose office</option>
+                                    <option value="digos">Digos City Office</option>
+                                    <option value="davao">Davao City Office</option>
+                                    <option value="tagum">Tagum City Office</option>
+                                    <option value="bansalan">Bansalan City Office</option>
+                                </select>
+                                <span class="account-office-arrow" aria-hidden="true"></span>
+                            </div>
+                        </div>
+                    </section>
+                    <footer class="profile-actions">
+                        <p>Logging out ends this session and returns you to sign-in.</p>
+                        <p class="form-error" data-sign-out-error role="alert"></p>
+                        <div>
+                            <button class="button primary" type="button" data-profile-sign-out>Log out</button>
+                            <a class="button secondary" href="../overview/overview.html">Back to overview</a>
+                        </div>
+                    </footer>
                 </div>
-                <span class="account-badge">Signed in</span>
-            </section>
 
-            <section class="profile-card account-status" aria-labelledby="account-status-title">
-                <h2 id="account-status-title">Account status</h2>
-                <dl>
-                    <dt>Account access</dt>
-                    <dd class="account-access">Signed in</dd>
-                    <dt>Role permissions</dt>
-                    <dd>&mdash;</dd>
-                    <dt>Document management</dt>
-                    <dd>&mdash;</dd>
-                    <dt>Session security</dt>
-                    <dd>&mdash;</dd>
-                </dl>
-            </section>
+                <div class="profile-right-column">
+                    <section class="profile-card account-status" aria-labelledby="account-status-title">
+                        <h2 id="account-status-title">Account status</h2>
+                        <dl>
+                            <div class="account-status-item">
+                                <dt>Account access</dt>
+                                <dd class="account-access" id="account-access">Signed in</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Role permissions</dt>
+                                <dd id="role-permissions">Role not assigned</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Document management</dt>
+                                <dd id="profile-document-access">View and preview</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Session security</dt>
+                                <dd id="profile-session-security">Authenticated</dd>
+                            </div>
+                        </dl>
+                    </section>
 
-            <footer class="profile-actions">
-                <p>Logging out ends this session and returns you to sign-in.</p>
-                <p class="form-error" data-sign-out-error role="alert"></p>
-                <div>
-                    <button class="button primary" type="button" data-profile-sign-out>Log out</button>
-                    <a class="button secondary" href="../overview/overview.html">Back to overview</a>
-                </div>
-            </footer>
+                    <section class="profile-summary" aria-label="Workspace summary">
+                        <div class="profile-stat-list">
+                            <article class="profile-card profile-stat">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 7h7l2 2h9v10H3z"></path>
+                                </svg>
+                                <strong id="profile-document-count">0</strong>
+                                <span>Documents</span>
+                            </article>
+                            <article class="profile-card profile-stat">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 7h7l2 2h9v10H3z"></path>
+                                    <path d="m8 14 2 2 5-5"></path>
+                                </svg>
+                                <strong id="profile-active-count">0</strong>
+                                <span>Active cases</span>
+                            </article>
+                            <article class="profile-card profile-stat">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                                </svg>
+                                <strong id="profile-archived-count">0</strong>
+                                <span>Archived</span>
+                            </article>
+                        </div>
+                        <section class="profile-card recent-activity" aria-labelledby="recent-activity-title">
+                            <h2 id="recent-activity-title">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M12 7v5l3 2"></path>
+                                </svg>
+                                Recent activity
+                            </h2>
+                            <p>Activity history is unavailable because audit logging is not connected.</p>
+                        </section>
+                    </section>
+                </section>
+            </section>
         </main>
 
+        <script src="../record/data.js"></script>
+        <script src="script.js?v=profile-photo-upload-3"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
         <script src="../auth/client.js"></script>

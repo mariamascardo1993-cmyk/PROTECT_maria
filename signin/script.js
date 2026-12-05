@@ -105,7 +105,7 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
 });
 
 if (auth?.error) message(auth.error);
-else if (auth?.client) message('Ready to sign in. Enter your email and password.');
+else if (auth?.client) status.textContent = '';
 else message('Authentication did not initialize. Open this page using the local server and reload.');
 window.PROTECT_SIGNIN_READY = true;
 form.addEventListener('invalid', event => {
@@ -121,5 +121,40 @@ if (typeof URLSearchParams !== 'undefined') {
     if (reason && errors[reason]) message(errors[reason]);
 }
 
+const storyShowcase = document.querySelector('.story-showcase');
+if (storyShowcase) {
+    const storySlides = Array.from(storyShowcase.querySelectorAll('.story-slide'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeStoryIndex = storySlides.findIndex(slide => slide.classList.contains('is-active'));
+    let storyRotationTimer = null;
+
+    function showNextStory() {
+        const previousSlide = storySlides[activeStoryIndex];
+        const nextIndex = (activeStoryIndex + 1) % storySlides.length;
+        const nextSlide = storySlides[nextIndex];
+
+        previousSlide.classList.remove('is-active');
+        previousSlide.classList.add('is-exiting');
+        previousSlide.setAttribute('aria-hidden', 'true');
+        nextSlide.classList.add('is-active');
+        nextSlide.setAttribute('aria-hidden', 'false');
+        activeStoryIndex = nextIndex;
+
+        window.setTimeout(() => previousSlide.classList.remove('is-exiting'), 600);
+    }
+
+    function syncStoryRotation() {
+        if (reducedMotion.matches) {
+            window.clearInterval(storyRotationTimer);
+            storyRotationTimer = null;
+        } else if (storyRotationTimer === null && storySlides.length > 1) {
+            storyRotationTimer = window.setInterval(showNextStory, 5000);
+        }
+    }
+
+    if (activeStoryIndex < 0) activeStoryIndex = 0;
+    syncStoryRotation();
+    reducedMotion.addEventListener('change', syncStoryRotation);
+}
 
 })();

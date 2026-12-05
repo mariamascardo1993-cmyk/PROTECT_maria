@@ -151,30 +151,45 @@ function render() {
     list.slice(start, start + pageSize).forEach(record => {
         const row = document.createElement('tr');
         row.setAttribute('role', 'row');
+        row.tabIndex = 0;
+        row.setAttribute('aria-label', `Open record for ${record.client}`);
+        row.addEventListener('click', () => openRecord(record));
+        row.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openRecord(record);
+            }
+        });
         const clientCell = document.createElement('td');
         clientCell.className = 'record-client-cell';
         clientCell.setAttribute('role', 'cell');
         const avatar = document.createElement('span');
         avatar.className = 'record-avatar';
         avatar.setAttribute('aria-hidden', 'true');
-        avatar.append(recordIcon([
-            'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
-            'M4 21c.3-4.2 3.4-7 8-7s7.7 2.8 8 7'
-        ]));
+        if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(record.profilePhoto)) {
+            const photo = document.createElement('img');
+            photo.src = record.profilePhoto;
+            photo.alt = '';
+            avatar.append(photo);
+        } else {
+            avatar.textContent = String(record.client || '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join('')
+                .toUpperCase();
+        }
         const identity = document.createElement('div');
         identity.className = 'record-identity';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'client-button';
-        button.textContent = record.client;
-        button.setAttribute('aria-label', record.docket
-            ? `View ${record.client}, PPA docket ${record.docket}`
-            : `View ${record.client}`);
-        button.addEventListener('click', () => openRecord(record));
+        const name = document.createElement('span');
+        name.className = 'client-name';
+        name.textContent = record.client;
         const id = document.createElement('span');
         id.className = 'case-id';
         id.textContent = record.docket || '\u2014';
-        identity.append(button, id);
+        identity.append(name, id);
         clientCell.append(avatar, identity);
         const status = ProtectStore.caseStatus(record);
         let statusValue = '\u2014';
@@ -199,7 +214,7 @@ function render() {
     const archived = currentView === 'archived';
     const archivedCount = records.filter(record => record.archived).length;
     byId('active-count').textContent = records.length - archivedCount;
-    document.querySelector('[data-view="archived"] span').textContent = archivedCount;
+    byId('archived-count').textContent = archivedCount;
     byId('records-page').classList.toggle('archive-view', archived);
 
     const emptyState = byId('empty-state');
@@ -273,10 +288,121 @@ const wizardSteps = [...wizard.querySelectorAll('.wizard-steps li')];
 const photoInput = byId('profile-photo');
 const submitRecord = byId('wizard-submit');
 const formError = byId('form-error');
+const offenseInput = byId('offense');
+const offenseControl = byId('offense-control');
+const offenseToggle = byId('offense-toggle');
+const offenseMenu = byId('offense-options');
+const offenseValues = Array.from(byId('offense-options-source').options, option => option.value);
 let recordStep = 0;
 let profilePhoto = '';
+let offenseMenuOpen = false;
+let activeOffenseIndex = -1;
+let visibleOffenseValues = [];
+let suppressOffenseInput = false;
+
+document.body.append(offenseMenu);
+
+function closeOffenseMenu() {
+    offenseMenuOpen = false;
+    offenseMenu.hidden = true;
+    offenseInput.setAttribute('aria-expanded', 'false');
+    offenseToggle.setAttribute('aria-expanded', 'false');
+    offenseToggle.setAttribute('aria-label', 'Show offense options');
+    offenseInput.removeAttribute('aria-activedescendant');
+    activeOffenseIndex = -1;
+}
+
+function positionOffenseMenu() {
+    const rect = offenseInput.getBoundingClientRect();
+    const maxHeight = Math.max(80, Math.min(280, window.innerHeight - 24));
+    const width = Math.min(rect.width, window.innerWidth - 16);
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    offenseMenu.style.maxHeight = `${maxHeight}px`;
+    offenseMenu.style.width = `${width}px`;
+
+    const menuHeight = Math.min(offenseMenu.scrollHeight, maxHeight);
+    const fitsBelow = rect.bottom + menuHeight + 8 <= window.innerHeight;
+    const top = fitsBelow ? rect.bottom + 4 : Math.max(8, rect.top - menuHeight - 4);
+    offenseMenu.dataset.placement = fitsBelow ? 'below' : 'above';
+    offenseMenu.style.left = `${left}px`;
+    offenseMenu.style.top = `${top}px`;
+}
+
+function renderOffenseOptions(query) {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const selectedValue = offenseInput.value.trim().toLocaleLowerCase();
+    visibleOffenseValues = offenseValues
+        .map((value, index) => ({ value, index }))
+        .filter(option => option.value.toLocaleLowerCase().includes(normalizedQuery));
+
+    const options = visibleOffenseValues.map(({ value, index }) => {
+        const option = document.createElement('div');
+        option.id = `offense-option-${index}`;
+        option.className = 'app-select-option';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(value.toLocaleLowerCase() === selectedValue));
+
+        const checkmark = document.createElement('span');
+        checkmark.className = 'app-select-check';
+        checkmark.setAttribute('aria-hidden', 'true');
+        checkmark.textContent = '\u2713';
+        const label = document.createElement('span');
+        label.textContent = value;
+        option.append(checkmark, label);
+
+        option.addEventListener('pointerdown', event => event.preventDefault());
+        option.addEventListener('click', () => {
+            closeOffenseMenu();
+            offenseInput.value = value;
+            suppressOffenseInput = true;
+            offenseInput.dispatchEvent(new Event('input', { bubbles: true }));
+            offenseInput.dispatchEvent(new Event('change', { bubbles: true }));
+            suppressOffenseInput = false;
+            offenseInput.focus({ preventScroll: true });
+        });
+        return option;
+    });
+
+    if (!options.length) {
+        const emptyOption = document.createElement('div');
+        emptyOption.className = 'app-select-option';
+        emptyOption.setAttribute('role', 'option');
+        emptyOption.setAttribute('aria-disabled', 'true');
+        emptyOption.setAttribute('aria-selected', 'false');
+        emptyOption.textContent = 'No matching offenses';
+        options.push(emptyOption);
+    }
+
+    offenseMenu.replaceChildren(...options);
+    offenseMenu.scrollTop = 0;
+    offenseInput.removeAttribute('aria-activedescendant');
+    activeOffenseIndex = -1;
+}
+
+function openOffenseMenu(query = offenseInput.value) {
+    renderOffenseOptions(query);
+    offenseMenu.hidden = false;
+    offenseMenuOpen = true;
+    offenseInput.setAttribute('aria-expanded', 'true');
+    offenseToggle.setAttribute('aria-expanded', 'true');
+    offenseToggle.setAttribute('aria-label', 'Hide offense options');
+    positionOffenseMenu();
+}
+
+function moveActiveOffense(direction) {
+    if (!visibleOffenseValues.length) return;
+    activeOffenseIndex = activeOffenseIndex < 0
+        ? (direction > 0 ? 0 : visibleOffenseValues.length - 1)
+        : Math.max(0, Math.min(activeOffenseIndex + direction, visibleOffenseValues.length - 1));
+    offenseMenu.querySelectorAll('[role="option"]').forEach(option => delete option.dataset.active);
+    const option = byId(`offense-option-${visibleOffenseValues[activeOffenseIndex].index}`);
+    option.dataset.active = 'true';
+    offenseInput.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({ block: 'nearest' });
+}
 
 function showRecordStep(step) {
+    closeOffenseMenu();
     recordStep = step;
     wizard.classList.toggle('is-reviewing', step === 2);
     wizardPanels.forEach((panel, index) => { panel.hidden = index !== step; });
@@ -286,9 +412,9 @@ function showRecordStep(step) {
         else item.removeAttribute('aria-current');
     });
     byId('back-button').hidden = step === 0;
-    byId('back-button').textContent = '\u2190 Back';
+    byId('back-button').textContent = 'Back';
     if (step === 1) byId('case-officer').value = window.ProtectCurrentUser?.email || 'Unassigned';
-    submitRecord.textContent = step === 2 ? 'Create record' : 'Continue \u2192';
+    submitRecord.textContent = step === 2 ? 'Create record' : 'Continue';
     byId('wizard-hint').textContent = [
         'Step 1 of 3 \u00b7 Next: add court and supervision details.',
         'Step 2 of 3 \u00b7 Next: review your entries.',
@@ -300,8 +426,10 @@ function showRecordStep(step) {
 
 function updatePhotoPreview() {
     const words = recordForm.elements.client.value.trim().split(/\s+/);
-    byId('photo-initials').textContent = words.slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase() || '\u2014';
-    byId('photo-initials').hidden = Boolean(profilePhoto);
+    const hasName = words.some(Boolean);
+    byId('photo-initials').textContent = words.slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase();
+    byId('photo-initials').hidden = Boolean(profilePhoto) || !hasName;
+    byId('photo-placeholder-icon').hidden = Boolean(profilePhoto) || hasName;
     const preview = byId('photo-preview');
     preview.hidden = !profilePhoto;
     if (profilePhoto) preview.src = profilePhoto;
@@ -310,6 +438,7 @@ function updatePhotoPreview() {
 }
 
 function closeRecordWizard() {
+    closeOffenseMenu();
     wizard.hidden = true;
     byId('records-page').hidden = false;
     recordForm.reset();
@@ -331,6 +460,53 @@ byId('new-button').addEventListener('click', () => {
 });
 byId('cancel-button').addEventListener('click', closeRecordWizard);
 byId('back-button').addEventListener('click', () => showRecordStep(recordStep - 1));
+offenseInput.addEventListener('focus', () => openOffenseMenu());
+offenseInput.addEventListener('input', () => {
+    if (!suppressOffenseInput) openOffenseMenu(offenseInput.value);
+});
+offenseInput.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!offenseMenuOpen) openOffenseMenu(offenseInput.value);
+        moveActiveOffense(event.key === 'ArrowDown' ? 1 : -1);
+    } else if ((event.key === 'Home' || event.key === 'End') && offenseMenuOpen && visibleOffenseValues.length) {
+        event.preventDefault();
+        activeOffenseIndex = event.key === 'Home' ? -1 : visibleOffenseValues.length;
+        moveActiveOffense(event.key === 'Home' ? 1 : -1);
+    } else if (event.key === 'Enter' && offenseMenuOpen && visibleOffenseValues.length) {
+        event.preventDefault();
+        const selectedIndex = activeOffenseIndex >= 0 ? activeOffenseIndex : 0;
+        byId(`offense-option-${visibleOffenseValues[selectedIndex].index}`).click();
+    } else if (event.key === 'Escape' && offenseMenuOpen) {
+        event.preventDefault();
+        closeOffenseMenu();
+    } else if (event.key === 'Tab' && offenseMenuOpen) {
+        closeOffenseMenu();
+    }
+});
+offenseToggle.addEventListener('pointerdown', event => event.preventDefault());
+offenseToggle.addEventListener('click', () => {
+    if (offenseMenuOpen) {
+        closeOffenseMenu();
+        return;
+    }
+    offenseInput.focus({ preventScroll: true });
+    openOffenseMenu('');
+});
+offenseControl.addEventListener('focusout', event => {
+    if (!offenseControl.contains(event.relatedTarget) && !offenseMenu.contains(event.relatedTarget)) {
+        closeOffenseMenu();
+    }
+});
+document.addEventListener('pointerdown', event => {
+    if (offenseMenuOpen && !offenseControl.contains(event.target) && !offenseMenu.contains(event.target)) {
+        closeOffenseMenu();
+    }
+});
+window.addEventListener('resize', closeOffenseMenu);
+window.addEventListener('scroll', event => {
+    if (offenseMenuOpen && !offenseMenu.contains(event.target)) closeOffenseMenu();
+}, true);
 recordForm.elements.client.addEventListener('input', updatePhotoPreview);
 for (const key of ['start', 'end']) {
     const date = recordForm.elements[key];
@@ -426,6 +602,7 @@ function reviewRecord(record) {
 
 recordForm.addEventListener('submit', event => {
     event.preventDefault();
+    closeOffenseMenu();
     if (submitRecord.disabled) return;
     formError.textContent = '';
     for (const field of wizardPanels[recordStep].querySelectorAll('input[name], select[name]')) {

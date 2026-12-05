@@ -4,13 +4,13 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Records | P.R.O.T.E.C.T
+            Records | PROTECT
         </title>
         <link rel="stylesheet" href="vendor/intl-tel-input/build/css/intlTelInput.min.css">
-        <link rel="stylesheet" href="style.css?v=record-dropdowns-1">
-        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-27">
+        <link rel="stylesheet" href="style.css?v=record-photo-actions-9">
+        <link rel="stylesheet" href="../system-sidebar.css?v=desktop-rail-32">
         <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
-        <script src="../system-header.js?v=1" defer></script>
+        <script src="../system-header.js?v=3" defer></script>
         <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>html.auth-pending body { visibility: hidden; }</style>
         <script>document.documentElement.classList.add('auth-pending');</script>
@@ -19,10 +19,10 @@
     <body>
         <aside class="sidebar">
             <header class="brand">
-                <a class="brand-link" href="../overview/overview.html" aria-label="P.R.O.T.E.C.T overview">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
                     <img class="seal" src="../signin/logo.png" alt="">
                     <span>
-                        P.R.O.T.E.C.T.
+                        PROTECT
                     </span>
                 </a>
                 <p>
@@ -114,28 +114,17 @@
                         </svg>
                         <input id="search" type="search" placeholder="Search name or PPA docket no.">
                     </label>
-                    <span class="filter-action" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" focusable="false">
-                            <path d="M4 6h16M4 12h16M4 18h16"></path>
-                            <path d="M8 4v4m8 2v4m-5 2v4"></path>
-                        </svg>
-                    </span>
+                    <div class="filter-select category-filter-control" data-tooltip="Select Category">
+                        <label class="sr-only" for="category-filter">
+                            Select Category
+                        </label>
+                        <select id="category-filter" aria-label="Select Category" data-menu-width="260">
+                            <option value="">Select Category</option>
+                            <option>Probation Supervision</option>
+                            <option>Probation Integration</option>
+                        </select>
+                    </div>
                 </div>
-
-                <nav class="tabs" aria-label="Record views">
-                    <button class="tab active" type="button" data-view="active" aria-pressed="true">
-                        Active cases
-                        <span id="active-count">
-                            0
-                        </span>
-                    </button>
-                    <button class="tab" type="button" data-view="archived" aria-pressed="false">
-                        Archived
-                        <span>
-                            0
-                        </span>
-                    </button>
-                </nav>
 
                 <section aria-label="Record filters" class="filters">
                     <div class="filter-options">
@@ -164,20 +153,32 @@
                             </select>
                         </div>
                         <div class="category-controls">
-                            <div class="filter-select">
-                                <label class="sr-only" for="category-filter">
-                                    Select Category
-                                </label>
-                                <select id="category-filter" aria-label="Select Category">
-                                    <option value="">Select Category</option>
-                                    <option>Probation Supervision</option>
-                                    <option>Probation Integration</option>
-                                </select>
-                            </div>
                             <button type="button" class="button secondary status-guide" id="status-guide">Status guide</button>
                         </div>
                     </div>
                 </section>
+
+                <nav class="tabs" aria-label="Record views">
+                    <button class="tab active" type="button" data-view="active" aria-pressed="true">
+                        <svg class="record-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M3 7h7l2 2h9v10H3z"></path>
+                            <path d="m8 14 2 2 5-5"></path>
+                        </svg>
+                        <span class="tab-label">Active cases</span>
+                        <span class="tab-count" id="active-count">
+                            0
+                        </span>
+                    </button>
+                    <button class="tab" type="button" data-view="archived" aria-pressed="false">
+                        <svg class="record-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                        </svg>
+                        <span class="tab-label">Archived</span>
+                        <span class="tab-count" id="archived-count">
+                            0
+                        </span>
+                    </button>
+                </nav>
 
                 <div class="record-results">
                     <div class="table-container" role="region" aria-label="Case list" tabindex="0">
@@ -235,9 +236,9 @@
                 <p class="wizard-intro">Create an individual case record &middot; Required information is reviewed before saving.</p>
 
                 <ol class="wizard-steps" aria-label="Record creation steps">
-                    <li aria-current="step"><span class="step-number">1&nbsp; </span>Personal details</li>
-                    <li><span class="step-number">2&nbsp; </span>Case &amp; supervision</li>
-                    <li>3&nbsp; Review &amp; create</li>
+                    <li aria-current="step"><span class="step-number">1</span>Personal details</li>
+                    <li><span class="step-number">2</span>Case &amp; supervision</li>
+                    <li><span class="step-number">3</span>Review &amp; create</li>
                 </ol>
 
                 <form id="record-form" novalidate>
@@ -264,7 +265,7 @@
                                 <label>Occupation
                                     <input name="occupation" maxlength="100">
                                 </label>
-                                <label>Educational Attainment
+                                <label>Educational attainment
                                     <select name="education">
                                         <option value="">Select educational attainment</option>
                                         <option>No Formal Education</option>
@@ -290,13 +291,18 @@
                             </div>
                             <div class="photo-panel">
                                 <div class="photo-avatar" aria-hidden="true">
-                                    <span id="photo-initials">&mdash;</span>
+                                    <svg class="photo-placeholder-icon" id="photo-placeholder-icon" viewBox="0 0 48 48">
+                                        <circle cx="24" cy="24" r="20" fill="none" stroke="#f2b37e" stroke-dasharray="2 2"></circle>
+                                        <circle cx="24" cy="18" r="6" fill="#eab9a8" stroke="#a7192b" stroke-width="1.5"></circle>
+                                        <path d="M12 37c1.2-6.5 5.6-10 12-10s10.8 3.5 12 10" fill="#eab9a8" stroke="#a7192b" stroke-width="1.5"></path>
+                                    </svg>
+                                    <span id="photo-initials" hidden></span>
                                     <img id="photo-preview" alt="" hidden>
                                 </div>
                                 <div class="photo-controls">
                                     <p>Profile photo (optional)</p>
                                     <button class="button secondary" type="button" id="upload-photo">Upload photo</button>
-                                    <button class="photo-remove" type="button" id="remove-photo" hidden>Remove</button>
+                                    <button class="button secondary photo-remove" type="button" id="remove-photo" hidden>Remove</button>
                                     <input id="profile-photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-hint" hidden>
                                     <small id="photo-hint">JPG or PNG &middot; Up to 5 MB</small>
                                 </div>
@@ -315,7 +321,6 @@
                                         <option value="Probation Integration">PI</option>
                                         <option value="Probation Supervision">PS</option>
                                     </select>
-                                    <span class="docket-separator" aria-hidden="true">-</span>
                                     <input id="docket-number" name="docket" maxlength="40" placeholder="Docket number">
                                 </div>
                             </div>
@@ -325,11 +330,25 @@
                             <label>Criminal case no.
                                 <input name="criminalCase" maxlength="160">
                             </label>
-                            <label>Offense
-                                <input name="offense" list="offense-options" maxlength="160"
-                                    placeholder="Select or enter an offense">
-                            </label>
-                            <datalist id="offense-options">
+                            <div class="offense-field">
+                                <label for="offense">Offense</label>
+                                <div class="offense-control" id="offense-control">
+                                    <input id="offense" name="offense" maxlength="160"
+                                        placeholder="Select or enter an offense" autocomplete="off"
+                                        role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+                                        aria-expanded="false" aria-controls="offense-options">
+                                    <button class="offense-toggle" id="offense-toggle" type="button"
+                                        aria-label="Show offense options" aria-expanded="false"
+                                        aria-controls="offense-options">
+                                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                            <path d="m3 6 5 5 5-5"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="app-select-menu offense-menu" id="offense-options"
+                                    role="listbox" aria-label="Offense options" hidden></div>
+                            </div>
+                            <datalist id="offense-options-source">
                                 <option value="For court verification">
                                 <option value="Revised Penal Code (Act No. 3815)">
                                 <option value="Batas Pambansa Blg. 22 — Bouncing Checks Law">
@@ -433,7 +452,7 @@
                                 <button class="button secondary" type="button" id="cancel-button">Cancel</button>
                                 <button class="button secondary" type="button" id="back-button" hidden>Back</button>
                             </div>
-                            <button class="button primary" type="submit" id="wizard-submit">Continue &rarr;</button>
+                            <button class="button primary" type="submit" id="wizard-submit">Continue</button>
                         </div>
                     </footer>
                 </form>
@@ -454,7 +473,7 @@
 
         <script src="data.js"></script>
         <script src="vendor/intl-tel-input/build/js/intlTelInputWithUtils.min.js"></script>
-        <script src="script.js?v=record-dropdowns-1">
+        <script src="script.js?v=record-offense-combo-5">
         </script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>

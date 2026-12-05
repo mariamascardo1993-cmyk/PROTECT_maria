@@ -6,7 +6,7 @@ const PROJECT_ROOT = __dirname;
 const MOBILE_ROOT = path.resolve(PROJECT_ROOT, '..', 'Protect_mobile');
 const PORT = Number(process.argv[2] || 5501);
 const CLIENTS = new Set();
-const RELOADABLE_EXTENSIONS = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.svg']);
+const RELOADABLE_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs', '.json', '.png', '.jpg', '.jpeg', '.svg']);
 const IGNORED_DIRECTORIES = new Set(['.git', 'node_modules', 'browser-test-profile']);
 const MIME_TYPES = {
     '.css': 'text/css; charset=utf-8',
@@ -14,6 +14,7 @@ const MIME_TYPES = {
     '.jpeg': 'image/jpeg',
     '.jpg': 'image/jpeg',
     '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
     '.json': 'application/json; charset=utf-8',
     '.png': 'image/png',
     '.svg': 'image/svg+xml'
